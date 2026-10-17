@@ -20,13 +20,13 @@ const WebSidebar = () => {
     const SidebarContent = () => (
         <div className="flex h-full flex-col bg-white dark:bg-slate-900 overflow-hidden border-r border-slate-200 dark:border-slate-800">
             {/* Header */}
-            <div className="flex items-center gap-4 px-6 py-8">
-                <div className="flex h-12 w-12 items-center justify-center shrink-0">
-                    <img src="/justlogo.png" alt="Shiksha Disha Icon" className="h-full w-full object-contain" />
+            <div className="flex items-center gap-3.5 px-6 py-6 border-b border-slate-100 dark:border-slate-800/80">
+                <div className="relative flex h-14 w-14 items-center justify-center shrink-0 rounded-2xl bg-orange-500/10 p-2 border border-orange-500/15 dark:border-orange-400/20">
+                    <img src="/justlogo.png" alt="Shiksha Disha Icon" className="h-full w-full object-contain mix-blend-multiply dark:mix-blend-normal filter drop-shadow-sm" />
                 </div>
                 <div className="flex flex-col">
-                    <span className="text-sm font-bold tracking-tight text-slate-900 dark:text-white uppercase leading-none">Shiksha Disha</span>
-                    <span className="text-[10px] font-bold text-primary uppercase tracking-widest">{user?.userType || 'User'} PORTAL</span>
+                    <span className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white font-sans leading-snug">Shiksha Disha</span>
+                    <span className="text-[10px] font-bold text-orange-600 dark:text-orange-400 uppercase tracking-widest">{user?.userType || 'User'} PORTAL</span>
                 </div>
             </div>
 

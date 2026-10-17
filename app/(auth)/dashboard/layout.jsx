@@ -73,14 +73,14 @@ export default function DashboardLayout({ children }) {
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset className="bg-slate-50/50 dark:bg-slate-950/50">
-        <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between border-b bg-white/80 dark:bg-slate-950/80 px-4 backdrop-blur-xl transition-all duration-300">
-          <div className="flex items-center gap-2 sm:gap-3">
+        <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between border-b bg-white/80 dark:bg-slate-950/80 px-3 sm:px-6 backdrop-blur-xl transition-all duration-300 gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <SidebarTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95 group shrink-0">
+              <Button variant="ghost" size="icon" className="h-9 w-9 md:h-10 md:w-10 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95 group shrink-0">
                 <Menu className="h-4.5 w-4.5 md:h-5 md:w-5 text-slate-600 dark:text-slate-400 group-hover:text-primary transition-colors" />
               </Button>
             </SidebarTrigger>
-            <div className="flex flex-col overflow-hidden">
+            <div className="flex flex-col min-w-0 overflow-hidden">
               <h1 className="text-[9px] sm:text-[10px] font-black text-primary uppercase tracking-[0.2em] leading-none mb-1 truncate">
                 {selectedRole === 'PARENT' ? 'Parent' : selectedRole === 'STAFF' ? 'Teacher' : 'Student'}
               </h1>
@@ -88,15 +88,15 @@ export default function DashboardLayout({ children }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <div className="scale-90 sm:scale-100 origin-right">
               <ChildSwitcher />
             </div>
             
             <div className="flex items-center gap-1 sm:gap-1.5 ml-1 sm:ml-2 border-l border-slate-200 dark:border-slate-800 pl-1 sm:pl-3">
               <NotificationDropdown />
-              <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-10 sm:w-10 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-900 shrink-0 hidden xs:flex">
-                <HelpCircle className="h-4 w-4 sm:h-5 sm:w-5" />
+              <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-900 shrink-0 hidden sm:flex">
+                <HelpCircle className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
               </Button>
             </div>
           </div>

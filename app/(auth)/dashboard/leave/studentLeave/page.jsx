@@ -32,6 +32,7 @@ export default function StudentLeavesPage() {
     const [leaves, setLeaves] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
+    const [selectedStatus, setSelectedStatus] = useState('ALL');
 
     useEffect(() => {
         // Only staff can access this page
@@ -41,9 +42,19 @@ export default function StudentLeavesPage() {
         }
 
         const fetchStudentLeaves = async () => {
+            setLoading(true);
             try {
                 const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-                const response = await fetch(`${baseUrl}/leave`, {
+                const params = new URLSearchParams();
+                if (selectedStatus && selectedStatus !== 'ALL') {
+                    params.append('status', selectedStatus);
+                }
+                if (searchTerm.trim()) {
+                    params.append('search', searchTerm.trim());
+                }
+                const queryString = params.toString() ? `?${params.toString()}` : '';
+
+                const response = await fetch(`${baseUrl}/leave${queryString}`, {
                     headers: {
                         'Authorization': `Bearer ${token}`,
                         'x-selected-role': selectedRole,
@@ -53,7 +64,7 @@ export default function StudentLeavesPage() {
                 const result = await response.json();
                 
                 if (result.success) {
-                    setLeaves(result.data);
+                    setLeaves(result.data || []);
                 }
             } catch (error) {
                 console.error('Error fetching student leaves:', error);
@@ -65,7 +76,7 @@ export default function StudentLeavesPage() {
         if (token) {
             fetchStudentLeaves();
         }
-    }, [token, selectedRole, selectedUserId, router]);
+    }, [token, selectedRole, selectedUserId, selectedStatus, router]);
 
     const getStatusBadge = (status) => {
         switch (status) {
@@ -80,10 +91,11 @@ export default function StudentLeavesPage() {
 
     const filteredLeaves = leaves.filter(leave => 
         leave.student?.user?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        leave.sender?.name?.toLowerCase().includes(searchTerm.toLowerCase())
+        leave.sender?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        leave.reason?.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    if (loading) return <div className="p-8 text-center">Loading...</div>;
+    if (loading) return <div className="p-8 text-center text-slate-500 font-bold">Loading student leaves...</div>;
 
     return (
         <div className="p-6 space-y-6 bg-slate-50 min-h-screen">
@@ -100,15 +112,28 @@ export default function StudentLeavesPage() {
                     </BreadcrumbList>
                 </Breadcrumb>
                 
-                <div className="relative w-full md:w-64">
-                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input
-                        type="search"
-                        placeholder="Search student or parent..."
-                        className="pl-8 bg-white"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
+                <div className="flex flex-wrap items-center gap-3">
+                    <select
+                        value={selectedStatus}
+                        onChange={(e) => setSelectedStatus(e.target.value)}
+                        className="bg-white border border-slate-200 rounded-md text-xs font-semibold text-slate-700 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer shadow-sm"
+                    >
+                        <option value="ALL">All Statuses</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="APPROVED">Approved</option>
+                        <option value="REJECTED">Rejected</option>
+                    </select>
+
+                    <div className="relative w-full md:w-64">
+                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Input
+                            type="search"
+                            placeholder="Search student or parent..."
+                            className="pl-8 bg-white"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
                 </div>
             </div>
 

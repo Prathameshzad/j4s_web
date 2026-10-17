@@ -96,8 +96,8 @@ export function ChildSwitcher() {
                 key={getChildId(child)}
                 className={`flex items-center gap-4 p-3 rounded-2xl cursor-pointer transition-all duration-300 outline-none border ${
                 isChildSelected(child) 
-                    ? 'bg-slate-50 dark:bg-slate-900 border-slate-100 dark:border-slate-800' 
-                    : 'hover:bg-slate-50 dark:hover:bg-slate-900/50 border-transparent'
+                    ? 'bg-primary text-white hover:bg-orange-600 border-primary shadow-md shadow-primary/20' 
+                    : 'bg-slate-50/80 hover:bg-orange-50 dark:bg-slate-900/60 dark:hover:bg-slate-800 border-transparent text-slate-700 dark:text-slate-200'
                 }`}
                 onClick={() => switchChild(child)}
             >
@@ -105,28 +105,28 @@ export function ChildSwitcher() {
                     <Avatar className="h-11 w-11 shrink-0 transition-transform duration-300 group-hover:scale-105">
                     <AvatarFallback className={`${
                         isChildSelected(child) 
-                        ? 'bg-primary text-white shadow-md shadow-primary/20' 
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
+                        ? 'bg-white/20 text-white' 
+                        : 'bg-primary/10 text-primary'
                     } text-sm font-black uppercase`}>
                         {child.name?.charAt(0)}
                     </AvatarFallback>
                     </Avatar>
                     {isChildSelected(child) && (
-                        <div className="absolute -top-1 -left-1 h-4 w-4 rounded-full bg-primary flex items-center justify-center border-2 border-white dark:border-slate-950">
-                            <Check className="h-2 w-2 text-white" strokeWidth={4} />
+                        <div className="absolute -top-1 -left-1 h-4 w-4 rounded-full bg-white flex items-center justify-center border-2 border-primary">
+                            <Check className="h-2.5 w-2.5 text-primary" strokeWidth={4} />
                         </div>
                     )}
                 </div>
                 
                 <div className="flex flex-col flex-1 overflow-hidden">
-                    <span className={`text-[13px] font-black leading-tight truncate ${isChildSelected(child) ? 'text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400'}`}>
+                    <span className={`text-[13px] font-black leading-tight truncate ${isChildSelected(child) ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
                         {child.name}
                     </span>
-                    <span className="text-[10px] font-bold text-slate-400 truncate uppercase tracking-tighter mt-0.5">{getChildClass(child)}</span>
+                    <span className={`text-[10px] font-bold truncate uppercase tracking-tighter mt-0.5 ${isChildSelected(child) ? 'text-white/80' : 'text-slate-500 dark:text-slate-400'}`}>{getChildClass(child)}</span>
                 </div>
                 
                 {isChildSelected(child) && (
-                    <div className="h-2 w-2 rounded-full bg-primary"></div>
+                    <div className="h-2 w-2 rounded-full bg-white"></div>
                 )}
             </DropdownMenuItem>
             ))}

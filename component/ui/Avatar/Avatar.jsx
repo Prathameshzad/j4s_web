@@ -7,7 +7,7 @@ export const Avatar = ({ children, className = '' }) => (
   </div>
 );
 
-export const AvatarImage = ({ src, alt, className = '' }) => {
+export const AvatarImage = ({ src, alt, className = '', ...props }) => {
   const [hasError, setHasError] = useState(false);
   const imgRef = React.useRef(null);
 
@@ -23,7 +23,7 @@ export const AvatarImage = ({ src, alt, className = '' }) => {
     }
   }, [src, hasError]);
 
-  if (!src || src === 'null' || src === 'undefined' || hasError) return null;
+  if (!src || src === '#' || src === 'null' || src === 'undefined' || hasError) return null;
 
   return (
     <img
@@ -32,12 +32,20 @@ export const AvatarImage = ({ src, alt, className = '' }) => {
       alt={alt}
       onError={() => setHasError(true)}
       className={`absolute inset-0 aspect-square h-full w-full object-cover ${className}`}
+      {...props}
     />
   );
 };
 
-export const AvatarFallback = ({ children, className = '' }) => (
-  <div className={`flex h-full w-full items-center justify-center rounded-full bg-slate-200 ${className}`}>
-    {children}
-  </div>
-);
+export const AvatarFallback = ({ children, className = '', ...props }) => {
+  const hasBg = className.includes('bg-');
+  const hasText = className.includes('text-');
+  const defaultBg = hasBg ? '' : 'bg-primary';
+  const defaultText = hasText ? '' : 'text-white';
+
+  return (
+    <div className={`flex h-full w-full items-center justify-center rounded-full font-black uppercase text-xs ${defaultBg} ${defaultText} ${className}`} {...props}>
+      {children}
+    </div>
+  );
+};

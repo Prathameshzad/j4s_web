@@ -292,17 +292,45 @@ export const Avatar = ({ children, className = '', ...props }) => (
  * @param {string} alt
  * @param {string} [props.className]
  */
-export const AvatarImage = ({ src, alt, className = '', ...props }) => (
-  <img src={src} alt={alt} className={`aspect-square h-full w-full ${className}`} {...props} />
-);
+export const AvatarImage = ({ src, alt, className = '', ...props }) => {
+  const [hasError, setHasError] = React.useState(false);
+
+  React.useEffect(() => {
+    setHasError(false);
+  }, [src]);
+
+  if (!src || src === '#' || src === 'null' || src === 'undefined' || hasError) {
+    return null;
+  }
+
+  return (
+    <img 
+      src={src} 
+      alt={alt} 
+      onError={() => setHasError(true)} 
+      className={`aspect-square h-full w-full object-cover ${className}`} 
+      {...props} 
+    />
+  );
+};
 
 /**
  * @param {Object} props
  * @param {React.ReactNode} [props.children]
  * @param {string} [props.className]
  */
-export const AvatarFallback = ({ children, className = '', ...props }) => (
-  <div className={`flex h-full w-full items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 ${className}`} {...props}>
-    {children}
-  </div>
-);
+export const AvatarFallback = ({ children, className = '', ...props }) => {
+  const hasBg = className.includes('bg-');
+  const hasText = className.includes('text-');
+  const defaultBg = hasBg ? '' : 'bg-primary';
+  const defaultText = hasText ? '' : 'text-white';
+
+  return (
+    <div 
+      className={`flex h-full w-full items-center justify-center rounded-full font-black uppercase text-xs ${defaultBg} ${defaultText} ${className}`} 
+      {...props}
+    >
+      {children}
+    </div>
+  );
+};

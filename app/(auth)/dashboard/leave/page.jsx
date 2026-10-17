@@ -11,7 +11,9 @@ import {
     ChevronRight, 
     Filter,
     ClipboardList,
-    AlertCircle
+    AlertCircle,
+    Search,
+    X
 } from 'lucide-react';
 import { 
     Card, 
@@ -35,40 +37,64 @@ export default function LeavesPage() {
     const router = useRouter();
     const [leaves, setLeaves] = useState([]);
     const [loading, setLoading] = useState(true);
+    
+    // Filter & Search states
+    const [selectedStatus, setSelectedStatus] = useState('ALL');
+    const [searchTerm, setSearchTerm] = useState('');
+
+    const fetchLeaves = async () => {
+        setLoading(true);
+        try {
+            const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+            const endpoint = selectedRole === 'STAFF' ? '/leave/staff' : '/leave';
+            
+            const params = new URLSearchParams();
+            if (selectedStatus && selectedStatus !== 'ALL') {
+                params.append('status', selectedStatus);
+            }
+            if (searchTerm.trim()) {
+                params.append('search', searchTerm.trim());
+            }
+            const queryString = params.toString() ? `?${params.toString()}` : '';
+
+            const response = await fetch(`${baseUrl}${endpoint}${queryString}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'x-selected-role': selectedRole,
+                    'x-selected-user-id': selectedUserId || ''
+                }
+            });
+            const result = await response.json();
+            
+            if (result.success) {
+                if (selectedRole === 'STAFF' && result.data.myLeaves) {
+                    setLeaves(result.data.myLeaves);
+                } else {
+                    setLeaves(result.data || []);
+                }
+            }
+        } catch (error) {
+            console.error('Error fetching leaves:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        const fetchLeaves = async () => {
-            try {
-                const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-                const endpoint = selectedRole === 'STAFF' ? '/leave/staff' : '/leave';
-                
-                const response = await fetch(`${baseUrl}${endpoint}`, {
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'x-selected-role': selectedRole,
-                        'x-selected-user-id': selectedUserId || ''
-                    }
-                });
-                const result = await response.json();
-                
-                if (result.success) {
-                    if (selectedRole === 'STAFF' && result.data.myLeaves) {
-                        setLeaves(result.data.myLeaves);
-                    } else {
-                        setLeaves(result.data);
-                    }
-                }
-            } catch (error) {
-                console.error('Error fetching leaves:', error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
         if (token) {
             fetchLeaves();
         }
-    }, [token, selectedRole, selectedUserId]);
+    }, [token, selectedRole, selectedUserId, selectedStatus]);
+
+    const handleSearchSubmit = (e) => {
+        e.preventDefault();
+        fetchLeaves();
+    };
+
+    const resetFilters = () => {
+        setSelectedStatus('ALL');
+        setSearchTerm('');
+    };
 
     const getStatusBadge = (status) => {
         switch (status) {
@@ -80,6 +106,16 @@ export default function LeavesPage() {
                 return <Badge variant="outline" className="h-6 text-[9px] text-amber-600 border-amber-200 bg-amber-50">Pending</Badge>;
         }
     };
+
+    // Client-side text filter fallback for instant search typing
+    const displayLeaves = leaves.filter(leave => {
+        if (!searchTerm.trim()) return true;
+        const term = searchTerm.toLowerCase();
+        return (
+            leave.reason?.toLowerCase().includes(term) ||
+            leave.status?.toLowerCase().includes(term)
+        );
+    });
 
     return (
         <div className="space-y-8 max-w-[1600px] mx-auto pb-10">
@@ -107,15 +143,56 @@ export default function LeavesPage() {
                         </div>
                     </div>
                 </div>
-                <div className="flex items-center gap-3">
-                    <Button variant="outline" className="h-11 rounded-md text-xs font-bold border-slate-200">
-                        <Filter size={16} className="mr-2 opacity-50" />
-                        Filter Data
-                    </Button>
+                <div className="flex flex-wrap items-center gap-3">
                     <Button onClick={() => router.push('/dashboard/leave/add')} className="h-11 rounded-md px-6 text-xs font-bold uppercase tracking-wider shadow-md shadow-primary/10 transition-all active:scale-95">
                         <Plus size={16} className="mr-2" />
                         Apply for Leave
                     </Button>
+                </div>
+            </div>
+
+            {/* Filter and Search Toolbar */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                <div className="flex flex-wrap items-center gap-3">
+                    <form onSubmit={handleSearchSubmit} className="relative w-full sm:w-72">
+                        <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                        <input 
+                            type="text"
+                            placeholder="Search by reason or text..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                        />
+                    </form>
+
+                    <div className="flex items-center gap-2">
+                        <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Status:</span>
+                        <select 
+                            value={selectedStatus}
+                            onChange={(e) => setSelectedStatus(e.target.value)}
+                            className="bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-700 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                        >
+                            <option value="ALL">All Applications</option>
+                            <option value="PENDING">Pending</option>
+                            <option value="APPROVED">Approved</option>
+                            <option value="REJECTED">Rejected</option>
+                        </select>
+                    </div>
+
+                    {(selectedStatus !== 'ALL' || searchTerm.trim() !== '') && (
+                        <Button 
+                            variant="ghost" 
+                            onClick={resetFilters}
+                            className="h-9 px-3 text-xs font-bold text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-all flex items-center gap-1.5"
+                        >
+                            <X size={14} />
+                            Clear Filters
+                        </Button>
+                    )}
+                </div>
+
+                <div className="text-[11px] font-semibold text-slate-400">
+                    Showing <span className="font-bold text-slate-700">{displayLeaves.length}</span> record{displayLeaves.length !== 1 ? 's' : ''}
                 </div>
             </div>
 
@@ -148,19 +225,28 @@ export default function LeavesPage() {
                                             </div>
                                         </TableCell>
                                     </TableRow>
-                                ) : leaves.length === 0 ? (
+                                ) : displayLeaves.length === 0 ? (
                                     <TableRow>
                                         <TableCell colSpan={4} className="h-64 text-center">
                                             <div className="flex flex-col items-center justify-center space-y-4">
                                                 <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center text-slate-200">
                                                     <AlertCircle size={32} strokeWidth={1.5} />
                                                 </div>
-                                                <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">No leave applications found</p>
+                                                <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
+                                                    {selectedStatus !== 'ALL' || searchTerm 
+                                                        ? 'No leave applications match your filters' 
+                                                        : 'No leave applications found'}
+                                                </p>
+                                                {(selectedStatus !== 'ALL' || searchTerm) && (
+                                                    <Button variant="outline" size="sm" onClick={resetFilters} className="text-xs font-bold">
+                                                        Clear Filters
+                                                    </Button>
+                                                )}
                                             </div>
                                         </TableCell>
                                     </TableRow>
                                 ) : (
-                                    leaves.map((leave) => (
+                                    displayLeaves.map((leave) => (
                                         <TableRow key={leave.id} className="hover:bg-slate-50/30 transition-colors border-b border-slate-50 last:border-0 group">
                                             <TableCell className="px-6 py-5">
                                                 <div className="flex items-center gap-4">
@@ -211,3 +297,4 @@ export default function LeavesPage() {
         </div>
     );
 }
+

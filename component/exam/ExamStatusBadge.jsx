@@ -7,9 +7,9 @@ const STATUS_MAP = {
 };
 
 export default function ExamStatusBadge({ status, className = '' }) {
-  const config = STATUS_MAP[status] || { label: status, variant: 'secondary' };
+  const config = STATUS_MAP[status] || { label: status, variant: 'neutral' };
   return (
-    <Badge variant={config.variant} className={`text-[10px] font-bold tracking-wide ${className}`}>
+    <Badge variant={config.variant} className={className}>
       {config.label}
     </Badge>
   );

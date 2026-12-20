@@ -187,11 +187,11 @@ const AttendancePage = () => {
 
     if (loading && !markingContext && attendanceData.report.length === 0) {
         return (
-            <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-6 font-jakarta">
-                <div className="w-16 h-16 bg-slate-50 rounded-md flex items-center justify-center animate-pulse border border-slate-100">
-                    <ClipboardCheck className="text-primary" size={32} />
+            <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
+                <div className="w-14 h-14 bg-berry-soft rounded-xl flex items-center justify-center animate-pulse">
+                    <ClipboardCheck className="text-brand" size={28} />
                 </div>
-                <p className="text-slate-500 font-bold tracking-widest text-[10px] uppercase">Synchronizing Records...</p>
+                <p className="text-muted-ink font-medium text-sm">Synchronizing records...</p>
             </div>
         );
     }

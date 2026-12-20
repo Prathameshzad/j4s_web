@@ -64,12 +64,12 @@ export const Sidebar = ({ children, className = '', collapsible = "icon", varian
       <>
         {openMobile && (
           <div 
-            className="fixed inset-0 z-[100] bg-slate-900/50 backdrop-blur-sm transition-all duration-300 animate-in fade-in" 
+            className="fixed inset-0 z-[100] bg-ink/30 transition-all duration-300 animate-in fade-in" 
             onClick={() => setOpenMobile(false)}
           />
         )}
         <aside 
-          className={`fixed left-0 top-0 bottom-0 z-[101] w-[280px] bg-white dark:bg-slate-900 border-r dark:border-slate-800 transform transition-transform duration-300 ease-out flex flex-col shadow-2xl ${
+          className={`fixed left-0 top-0 bottom-0 z-[101] w-[280px] bg-white dark:bg-slate-900 border-r border-line transform transition-transform duration-300 ease-out flex flex-col shadow-xl ${
             openMobile ? 'translate-x-0' : '-translate-x-full'
           } ${className}`}
           {...props}
@@ -87,7 +87,7 @@ export const Sidebar = ({ children, className = '', collapsible = "icon", varian
     <aside 
       onMouseEnter={() => !open && setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className={`flex-col border-r bg-white dark:bg-slate-900 dark:border-slate-800 transition-all duration-300 ease-in-out flex shrink-0 group/sidebar ${widthClass} ${className}`} 
+      className={`flex-col border-r border-line bg-white dark:bg-slate-900 dark:border-slate-800 transition-all duration-300 ease-in-out flex shrink-0 group/sidebar ${widthClass} ${className}`} 
       {...props}
     >
       <div className="flex flex-col h-full w-full overflow-hidden">
@@ -164,10 +164,10 @@ export const SidebarMenuButton = ({ children, className = '', render, isActive, 
   const showLabel = isMobile || open || isHovered;
 
   const baseClass = `
-    flex items-center w-full px-3 py-2 text-sm font-bold rounded-xl transition-all duration-200 group/menu-item overflow-hidden
+    flex items-center w-full px-3 py-2 text-sm font-bold rounded-xl transition-colors duration-150 group/menu-item overflow-hidden
     ${isActive 
-      ? 'bg-primary/10 text-primary shadow-sm' 
-      : 'text-slate-500 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'} 
+      ? 'bg-brand-soft text-ink' 
+      : 'text-ink-soft hover:bg-surface-alt hover:text-ink'} 
     ${size === 'lg' ? 'h-14' : 'h-10'}
     ${!showLabel ? 'justify-center px-0' : 'gap-3'}
     ${className}
@@ -177,7 +177,7 @@ export const SidebarMenuButton = ({ children, className = '', render, isActive, 
     <>
       {children}
       {!showLabel && tooltip && (
-        <div className="fixed left-20 bg-slate-900 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover/menu-item:opacity-100 transition-opacity pointer-events-none z-50 whitespace-nowrap font-bold uppercase tracking-widest shadow-xl">
+        <div className="fixed left-20 bg-slate-900 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover/menu-item:opacity-100 transition-opacity pointer-events-none z-50 whitespace-nowrap font-bold">
           {tooltip}
         </div>
       )}
@@ -220,7 +220,7 @@ export const SidebarGroupLabel = ({ children, className = '', ...props }) => {
   if (!showLabel) return <div className="h-4" />;
 
   return (
-    <div className={`px-3 py-2 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] mb-1 ${className}`}>
+    <div className={`px-3 py-2 text-xs font-bold text-faint mb-1 ${className}`}>
       {children}
     </div>
   );
@@ -241,7 +241,7 @@ export const SidebarGroupContent = ({ children, className = '', ...props }) => (
  * @param {string} [props.className]
  */
 export const SidebarInset = ({ children, className = '', ...props }) => (
-  <div className={`flex flex-1 min-w-0 flex-col overflow-y-auto bg-slate-50/50 dark:bg-slate-950/50 transition-all duration-300 ${className}`} {...props}>
+  <div className={`flex flex-1 min-w-0 flex-col overflow-y-auto bg-surface-alt transition-all duration-300 ${className}`} {...props}>
     {children}
   </div>
 );
@@ -327,7 +327,7 @@ export const AvatarFallback = ({ children, className = '', ...props }) => {
 
   return (
     <div 
-      className={`flex h-full w-full items-center justify-center rounded-full font-black uppercase text-xs ${defaultBg} ${defaultText} ${className}`} 
+      className={`flex h-full w-full items-center justify-center rounded-full font-bold uppercase text-xs ${defaultBg} ${defaultText} ${className}`} 
       {...props}
     >
       {children}

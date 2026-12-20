@@ -1,263 +1,67 @@
 'use client';
 
 import React from 'react';
-import { 
-    AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-    BarChart, Bar, Cell, LineChart, Line
-} from 'recharts';
-import { motion } from 'framer-motion';
-import { Badge } from '@/component/ui/CustomUI';
-import { BarChart3, TrendingUp, Activity } from 'lucide-react';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { Activity } from 'lucide-react';
+import { IconTile } from '@/component/ui/CustomUI';
 
-const DashboardCharts = ({ data = {}, role }) => {
-    // Colors based on brand
-    const COLORS = ['#f97316', '#0f172a', '#334155', '#475569', '#64748b'];
+const TICK = { fill: '#717171', fontSize: 12, fontWeight: 500 };
 
-    // Ensure we have some data for the chart to render a line even if all values are 0
-    const attendanceData = data.attendanceTrend?.length > 0 
-        ? data.attendanceTrend 
-        : [
-            { date: 'Mon', value: 0 },
-            { date: 'Tue', value: 0 },
-            { date: 'Wed', value: 0 },
-            { date: 'Thu', value: 0 },
-            { date: 'Fri', value: 0 },
-            { date: 'Sat', value: 0 },
-          ];
-
-    const distributionData = data.distributionData?.length > 0 
-        ? data.distributionData 
-        : [
-            { name: 'Students', count: 0 },
-            { name: 'Teachers', count: 0 },
-            { name: 'Staff', count: 0 },
-          ];
-
-    const CustomTooltip = ({ active, payload, label }) => {
-        if (active && payload && payload.length) {
-            const dataKey = payload[0].dataKey;
-            const isCount = dataKey === 'count';
-            return (
-                <div className="bg-white dark:bg-slate-950 border border-slate-100 dark:border-slate-800 p-4 rounded-xl shadow-2xl backdrop-blur-xl bg-white/90 dark:bg-slate-950/90">
-                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">{label}</p>
-                    <div className="flex items-center gap-3">
-                        <div className="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
-                        <p className="text-xl font-black text-slate-900 dark:text-white tracking-tighter">
-                            {payload[0].value}{isCount ? '' : '%'} 
-                            <span className="text-[10px] text-slate-400 uppercase tracking-widest ml-1 font-bold">
-                                {isCount ? 'Count' : 'Attendance'}
-                            </span>
-                        </p>
-                    </div>
-                </div>
-            );
-        }
-        return null;
-    };
-
-    const ChartHeader = ({ title, description, icon: Icon }) => (
-        <div className="flex items-center justify-between mb-8 pb-6 border-b border-slate-50 dark:border-slate-800/50">
-            <div className="flex items-center gap-4">
-                <div className="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl text-slate-400 group-hover:text-primary transition-all duration-300 border border-transparent group-hover:border-primary/10">
-                    <Icon size={20} />
-                </div>
-                <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight">{title}</h3>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1.5">{description}</p>
-                </div>
-            </div>
-            <Badge variant="outline" className="h-7 text-[9px] border-slate-100 dark:border-slate-800 text-slate-400 font-bold uppercase tracking-widest px-3 rounded-full bg-slate-50/50 dark:bg-slate-800/50">Live</Badge>
-        </div>
-    );
-
-    const commonTransition = { duration: 1, ease: [0.23, 1, 0.32, 1] };
-
-    if (role?.toUpperCase() === 'STUDENT') {
-        return (
-            <motion.div 
-                initial={{ opacity: 0, scale: 0.98 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={commonTransition}
-                className="h-full"
-            >
-                <div className="p-6 lg:p-8">
-                    <ChartHeader 
-                        title="Attendance Trajectory" 
-                        description="Academic Engagement Analysis" 
-                        icon={Activity} 
-                    />
-                    <div className="h-[300px] sm:h-[400px] w-full mt-6">
-                        <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-                            <AreaChart data={attendanceData}>
-                                <defs>
-                                    <linearGradient id="colorStudents" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#f97316" stopOpacity={0.2}/>
-                                        <stop offset="95%" stopColor="#f97316" stopOpacity={0}/>
-                                    </linearGradient>
-                                </defs>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" className="dark:stroke-slate-800" />
-                                <XAxis 
-                                    dataKey="date" 
-                                    axisLine={false} 
-                                    tickLine={false} 
-                                    tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 700 }}
-                                    dy={15}
-                                />
-                                <YAxis 
-                                    axisLine={false}
-                                    tickLine={false}
-                                    tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 700 }}
-                                    dx={-10}
-                                    domain={[0, 100]}
-                                />
-                                <Tooltip content={<CustomTooltip />} cursor={{ stroke: '#f97316', strokeWidth: 1, strokeDasharray: '4 4' }} />
-                                <Area 
-                                    type="monotone" 
-                                    dataKey="value" 
-                                    stroke="#f97316" 
-                                    strokeWidth={4}
-                                    fillOpacity={1} 
-                                    fill="url(#colorStudents)" 
-                                    animationDuration={2000}
-                                />
-                            </AreaChart>
-                        </ResponsiveContainer>
-                    </div>
-                </div>
-            </motion.div>
-        );
-    }
-
-    if (role?.toUpperCase() === 'STAFF') {
-        return (
-            <motion.div 
-                initial={{ opacity: 0, scale: 0.98 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={commonTransition}
-                className="h-full"
-            >
-                <div className="p-6 lg:p-8">
-                    <ChartHeader 
-                        title="Class Attendance Trend" 
-                        description="Weekly trajectory analysis" 
-                        icon={Activity} 
-                    />
-                    <div className="h-[300px] sm:h-[400px] w-full mt-6">
-                        <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-                            <LineChart data={attendanceData}>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" className="dark:stroke-slate-800" />
-                                <XAxis 
-                                    dataKey="date" 
-                                    axisLine={false} 
-                                    tickLine={false} 
-                                    tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 700 }}
-                                    dy={15}
-                                />
-                                <YAxis 
-                                    axisLine={false}
-                                    tickLine={false}
-                                    tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 700 }}
-                                    dx={-10}
-                                    domain={[0, 100]}
-                                />
-                                <Tooltip content={<CustomTooltip />} cursor={{ stroke: '#f97316', strokeWidth: 1, strokeDasharray: '4 4' }} />
-                                <Line 
-                                    type="monotone" 
-                                    dataKey="value" 
-                                    stroke="#f97316" 
-                                    strokeWidth={4}
-                                    dot={{ r: 4, stroke: '#f97316', strokeWidth: 2, fill: '#fff' }}
-                                    activeDot={{ r: 6, stroke: '#f97316', strokeWidth: 2, fill: '#f97316' }}
-                                    animationDuration={2000}
-                                />
-                            </LineChart>
-                        </ResponsiveContainer>
-                    </div>
-                </div>
-            </motion.div>
-        );
-    }
-
+const ChartTooltip = ({ active, payload, label }) => {
+    if (!active || !payload?.length) return null;
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-px bg-slate-50 dark:bg-slate-800/50">
-            <div className="bg-white dark:bg-slate-900 p-6 lg:p-8">
-                <ChartHeader 
-                    title="Operational Pulse" 
-                    description="Institutional Attendance Stream" 
-                    icon={TrendingUp} 
-                />
-                <div className="h-[300px] sm:h-[350px] w-full mt-6">
-                    <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-                        <AreaChart data={attendanceData}>
-                            <defs>
-                                <linearGradient id="colorPulse" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#f97316" stopOpacity={0.15}/>
-                                    <stop offset="95%" stopColor="#f97316" stopOpacity={0}/>
-                                </linearGradient>
-                            </defs>
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" className="dark:stroke-slate-800" />
-                            <XAxis dataKey="date" hide />
-                            <YAxis 
-                                axisLine={false} 
-                                tickLine={false} 
-                                tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 700 }} 
-                                dx={-10}
-                                domain={[0, 'auto']}
-                            />
-                            <Tooltip content={<CustomTooltip />} />
-                            <Area 
-                                type="monotone" 
-                                dataKey="value" 
-                                stroke="#f97316" 
-                                fill="url(#colorPulse)" 
-                                strokeWidth={4} 
-                                animationDuration={2500}
-                            />
-                        </AreaChart>
-                    </ResponsiveContainer>
-                </div>
-            </div>
-
-            <div className="bg-white dark:bg-slate-900 p-6 lg:p-8 border-l border-slate-50 dark:border-slate-800/50">
-                <ChartHeader 
-                    title="Structural Metrics" 
-                    description="Resource Allocation Map" 
-                    icon={BarChart3} 
-                />
-                <div className="h-[300px] sm:h-[350px] w-full mt-6">
-                    <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-                        <BarChart data={distributionData}>
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" className="dark:stroke-slate-800" />
-                            <XAxis 
-                                dataKey="name" 
-                                axisLine={false}
-                                tickLine={false}
-                                tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 700 }}
-                                dy={15}
-                            />
-                            <YAxis 
-                                axisLine={false}
-                                tickLine={false}
-                                tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 700 }}
-                                dx={-10}
-                            />
-                            <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(249, 115, 22, 0.05)' }} />
-                            <Bar 
-                                dataKey="count" 
-                                radius={[6, 6, 0, 0]}
-                                barSize={32}
-                                animationDuration={2000}
-                            >
-                                {distributionData.map((entry, index) => (
-                                    <Cell key={`cell-${index}`} fill={index % 2 === 0 ? '#f97316' : '#0f172a'} />
-                                ))}
-                            </Bar>
-                        </BarChart>
-                    </ResponsiveContainer>
-                </div>
-            </div>
+        <div className="bg-white border border-line-strong p-3 rounded-xl shadow-lg">
+            <p className="text-xs font-medium text-muted-ink mb-1">{label}</p>
+            <p className="text-lg font-bold text-ink">
+                {payload[0].value}% <span className="text-xs text-muted-ink font-medium">attendance</span>
+            </p>
         </div>
     );
 };
+
+/** Attendance over time. `data` is [{ date, value }] with value in percent, only for periods with records. */
+const DashboardCharts = ({ data = [], title, description }) => (
+    <div className="p-5 lg:p-6">
+        <div className="flex items-center gap-3 mb-5 pb-4 border-b border-line">
+            <IconTile icon={Activity} accent="orange" size="md" />
+            <div>
+                <h3 className="text-base font-bold text-ink">{title}</h3>
+                <p className="text-sm text-muted-ink mt-0.5">{description}</p>
+            </div>
+        </div>
+        {data.length === 0 ? (
+            /* Plain text (no owl): another part of the dashboard may already show Dishu */
+            <p className="rounded-xl bg-surface-alt px-4 py-12 text-center text-sm text-muted-ink">
+                No attendance has been marked recently. The chart will appear once it is.
+            </p>
+        ) : (
+            <div className="h-[300px] w-full">
+                <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
+                    <AreaChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+                        <defs>
+                            <linearGradient id="attendanceFill" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="5%" stopColor="#E8702A" stopOpacity={0.2} />
+                                <stop offset="95%" stopColor="#E8702A" stopOpacity={0} />
+                            </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EBEBEB" />
+                        <XAxis dataKey="date" axisLine={false} tickLine={false} tick={TICK} tickMargin={10} minTickGap={16} />
+                        <YAxis axisLine={false} tickLine={false} tick={TICK} domain={[0, 100]} unit="%" />
+                        <Tooltip content={<ChartTooltip />} cursor={{ stroke: '#E8702A', strokeWidth: 1, strokeDasharray: '4 4' }} />
+                        {/* Dots, so a single day or week is still visible */}
+                        <Area
+                            type="monotone"
+                            dataKey="value"
+                            stroke="#E8702A"
+                            strokeWidth={3}
+                            fill="url(#attendanceFill)"
+                            dot={{ r: 4, stroke: '#E8702A', strokeWidth: 2, fill: '#fff', fillOpacity: 1 }}
+                        />
+                    </AreaChart>
+                </ResponsiveContainer>
+            </div>
+        )}
+    </div>
+);
 
 export default DashboardCharts;

@@ -1,28 +1,22 @@
 import {
     LayoutDashboard,
-    Bell,
     Megaphone,
-    MessageSquare,
-    Calendar,
-    Clock,
+    MessagesSquare,
+    CalendarDays,
     ClipboardCheck,
-    DollarSign,
     LifeBuoy,
-    BookOpen,
-    TrendingUp
+    BookOpenCheck,
+    Trophy,
+    FileHeart,
+    FileCheck2
 } from 'lucide-react';
+
+// Labels and icons match the mobile app's Quick access tiles.
 
 export const NAV_ITEMS = [
     {
-        id: 'performance',
-        label: 'Exam Dashboard',
-        icon: TrendingUp,
-        href: '/dashboard/performance',
-        roles: ['STUDENT', 'PARENT']
-    },
-    {
         id: 'dashboard',
-        label: 'Dashboard',
+        label: 'Home',
         icon: LayoutDashboard,
         href: '/dashboard',
         roles: ['STUDENT', 'STAFF', 'PARENT']
@@ -43,36 +37,29 @@ export const NAV_ITEMS = [
     },
     {
         id: 'chat',
-        label: 'Messages',
-        icon: MessageSquare,
+        label: 'Chat',
+        icon: MessagesSquare,
         href: '/dashboard/chat',
         roles: ['STUDENT', 'STAFF', 'PARENT']
     },
     {
         id: 'homework',
         label: 'Homework',
-        icon: BookOpen,
+        icon: BookOpenCheck,
         href: '/dashboard/homework',
         roles: ['STUDENT', 'STAFF', 'PARENT']
     },
-    // {
-    //     id: 'event',
-    //     label: 'Events',
-    //     icon: Calendar,
-    //     href: '/dashboard/event',
-    //     roles: ['STUDENT', 'STAFF', 'PARENT']
-    // },
     {
         id: 'leave',
-        label: 'My Leaves',
-        icon: Calendar,
+        label: 'Leave',
+        icon: FileHeart,
         href: '/dashboard/leave',
         roles: ['STUDENT', 'STAFF', 'PARENT']
     },
     {
         id: 'student-leave',
-        label: 'Student Leaves',
-        icon: Calendar,
+        label: 'Student leaves',
+        icon: FileCheck2,
         href: '/dashboard/leave/studentLeave',
         roles: ['STAFF']
     },
@@ -80,20 +67,27 @@ export const NAV_ITEMS = [
     {
         id: 'timetable',
         label: 'Timetable',
-        icon: Clock,
+        icon: CalendarDays,
         href: '/dashboard/timetable',
         roles: ['STUDENT', 'STAFF', 'PARENT']
     },
     {
+        id: 'performance',
+        label: 'Exams',
+        icon: Trophy,
+        href: '/dashboard/performance',
+        roles: ['STUDENT', 'PARENT']
+    },
+    {
         id: 'exam',
-        label: 'Examinations',
-        icon: ClipboardCheck,
+        label: 'Exams',
+        icon: Trophy,
         href: '/dashboard/exam',
         roles: ['STAFF']
     },
     {
         id: 'support',
-        label: 'Help & Support',
+        label: 'Help & support',
         icon: LifeBuoy,
         href: '/dashboard/support',
         roles: ['STUDENT', 'STAFF', 'PARENT']

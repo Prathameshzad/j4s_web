@@ -20,7 +20,7 @@ export default function AddNoticePage() {
     if (selectedRole !== 'STAFF') return null;
 
     return (
-        <div className="p-4 md:p-8 max-w-5xl mx-auto space-y-8 animate-in fade-in duration-700">
+        <div className="p-4 md:p-8 max-w-5xl mx-auto space-y-8">
             <div className="flex flex-col gap-2">
                 <Breadcrumb>
                     <BreadcrumbList>
@@ -33,18 +33,18 @@ export default function AddNoticePage() {
                         </BreadcrumbItem>
                         <BreadcrumbSeparator />
                         <BreadcrumbItem>
-                            <BreadcrumbPage>New Notice</BreadcrumbPage>
+                            <BreadcrumbPage>New notice</BreadcrumbPage>
                         </BreadcrumbItem>
                     </BreadcrumbList>
                 </Breadcrumb>
                 
                 <div className="flex items-center gap-4 mt-2">
-                    <div className="p-4 bg-primary/10 rounded-3xl">
-                        <Bell className="w-8 h-8 text-primary" />
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-soft">
+                        <Bell className="h-[22px] w-[22px] text-brand" />
                     </div>
                     <div>
-                        <h1 className="text-3xl font-black text-slate-800 tracking-tight">Create Notice</h1>
-                        <p className="text-slate-500 font-medium">Publish important information for students and parents.</p>
+                        <h1 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">Create notice</h1>
+                        <p className="mt-0.5 text-sm text-muted-ink">Publish important information for students and parents.</p>
                     </div>
                 </div>
             </div>

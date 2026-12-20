@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useParams, useRouter } from 'next/navigation';
-import { PenLine, Save, ArrowLeft, Users, BookOpen, CheckCircle2, AlertCircle, UploadCloud } from 'lucide-react';
+import { PenLine, Save, ArrowLeft, BookOpen, CheckCircle2, AlertCircle, UploadCloud } from 'lucide-react';
 import { Button, Card, Spinner } from '@/component/ui/CustomUI';
 import { PageHeader } from '@/component/ui/CustomUI';
 import { useMarkEntry } from '@/hooks/useExam';
@@ -11,6 +11,7 @@ import MarkEntryRow from '@/component/exam/MarkEntryRow';
 import { useAuth } from '@/app/context/AuthContext';
 import toast from 'react-hot-toast';
 import BulkUploadModal from '@/component/BulkUploadModal';
+import { DishuEmpty } from '@/components/Dishu';
 
 export default function MarkEntryPage() {
   const { id: examId, examSubjectId } = useParams();
@@ -123,9 +124,9 @@ export default function MarkEntryPage() {
   if (!data) {
     return (
       <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
-        <AlertCircle size={36} className="text-slate-300" />
-        <p className="text-slate-500 font-semibold">Subject not found or access denied.</p>
-        <Button variant="ghost" onClick={() => router.back()}>← Go Back</Button>
+        <AlertCircle size={36} className="text-faint" />
+        <p className="text-muted-ink font-semibold">Subject not found or access denied.</p>
+        <Button variant="outline" onClick={() => router.back()}>← Go back</Button>
       </div>
     );
   }
@@ -144,60 +145,60 @@ export default function MarkEntryPage() {
       className="min-h-screen p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-6 overflow-x-hidden"
     >
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-border">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-line">
         <div className="space-y-2">
-          <button
+          <Button
+            variant="muted"
+            size="xs"
+            leftIcon={<ArrowLeft size={14} />}
             onClick={() => router.push(`/dashboard/exam/${examId}`)}
-            className="flex items-center gap-2 text-[11px] font-semibold text-slate-400 hover:text-primary transition-colors"
+            className="-ml-3"
           >
-            <ArrowLeft size={14} />
-            Back to Exam
-          </button>
-          <h1 className="text-3xl font-semibold text-tertiary tracking-tight">Mark Entry</h1>
+            Back to exam
+          </Button>
+          <h1 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">Mark entry</h1>
           <div className="flex items-center gap-3 flex-wrap">
-            <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-500">
-              <BookOpen size={14} className="text-primary" />
+            <div className="flex items-center gap-2 text-sm font-semibold text-ink-soft">
+              <BookOpen size={14} className="text-brand" />
               {examSubject?.subject?.name}
             </div>
-            <span className="text-slate-300">|</span>
-            <span className="text-[11px] font-semibold text-slate-500">
-              Max: <span className="text-tertiary">{maxMarks}</span>
+            <span className="text-line-strong">|</span>
+            <span className="text-sm font-medium text-muted-ink">
+              Max: <span className="font-bold text-ink">{maxMarks}</span>
             </span>
-            <span className="text-[11px] font-semibold text-slate-500">
-              Pass: <span className="text-tertiary">{passMarks}</span>
+            <span className="text-sm font-medium text-muted-ink">
+              Pass: <span className="font-bold text-ink">{passMarks}</span>
             </span>
           </div>
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="flex items-center gap-4 px-4 py-2.5 bg-slate-50 rounded-md border border-slate-100">
+          <div className="flex items-center gap-4 px-4 py-2 bg-white rounded-xl border border-line-strong">
             <div className="text-center">
-              <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wide">Entered</p>
-              <p className="text-lg font-bold text-primary">{enteredCount}/{students?.length || 0}</p>
+              <p className="text-xs font-medium text-muted-ink">Entered</p>
+              <p className="text-lg font-bold text-brand">{enteredCount}/{students?.length || 0}</p>
             </div>
-            <div className="w-px h-8 bg-slate-200" />
+            <div className="w-px h-8 bg-line" />
             <div className="text-center">
-              <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wide">Absent</p>
-              <p className="text-lg font-bold text-rose-500">{absentCount}</p>
+              <p className="text-xs font-medium text-muted-ink">Absent</p>
+              <p className="text-lg font-bold text-danger">{absentCount}</p>
             </div>
           </div>
           {!isReadOnly && (
             <div className="flex items-center gap-2">
               <Button
-                variant="outline"
+                variant="soft"
+                leftIcon={<UploadCloud size={15} />}
                 onClick={() => setShowBulkUpload(true)}
-                className="h-11 px-4 border-primary/20 text-primary bg-primary/5 hover:bg-primary/10"
               >
-                <UploadCloud size={15} className="mr-2" />
-                Bulk Upload
+                Bulk upload
               </Button>
               <Button
                 onClick={handleSave}
                 loading={saving}
-                className="bg-primary text-white h-11 px-6"
+                leftIcon={<Save size={15} />}
               >
-                <Save size={15} className="mr-2" />
-                Save Marks
+                Save marks
               </Button>
             </div>
           )}
@@ -205,9 +206,9 @@ export default function MarkEntryPage() {
       </div>
 
       {isReadOnly && (
-        <div className="p-4 bg-amber-50 border border-amber-100 text-amber-800 rounded-2xl text-xs font-bold flex items-center gap-2">
-          <AlertCircle size={16} className="text-amber-600 shrink-0" />
-          <span>Read-Only Mode: You do not have permission to enter or edit marks for this examination.</span>
+        <div className="p-4 bg-sun-soft text-ink-soft rounded-xl text-sm font-medium flex items-center gap-2">
+          <AlertCircle size={16} className="text-sun shrink-0" />
+          <span>Read-only mode: You do not have permission to enter or edit marks for this examination.</span>
         </div>
       )}
 
@@ -216,22 +217,22 @@ export default function MarkEntryPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-100">
-                <th className="text-left px-4 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wide w-20">Roll No</th>
-                <th className="text-left px-4 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wide">Student Name</th>
-                <th className="text-center px-4 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wide w-24">Absent</th>
-                <th className="px-4 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wide w-40">
-                  Marks <span className="text-slate-400 font-normal normal-case">(/{maxMarks})</span>
+              <tr className="bg-surface-alt border-b border-line">
+                <th className="text-left px-4 py-3.5 text-xs font-bold text-muted-ink w-20">Roll no</th>
+                <th className="text-left px-4 py-3.5 text-xs font-bold text-muted-ink">Student name</th>
+                <th className="text-center px-4 py-3.5 text-xs font-bold text-muted-ink w-24">Absent</th>
+                <th className="px-4 py-3.5 text-xs font-bold text-muted-ink w-40">
+                  Marks <span className="text-faint font-normal">(/{maxMarks})</span>
                 </th>
-                <th className="text-left px-4 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wide">Remarks</th>
-                <th className="text-center px-4 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wide w-16">Status</th>
+                <th className="text-left px-4 py-3.5 text-xs font-bold text-muted-ink">Remarks</th>
+                <th className="text-center px-4 py-3.5 text-xs font-bold text-muted-ink w-16">Status</th>
               </tr>
             </thead>
             <tbody>
-              {students?.map((student, idx) => (
+              {students?.map((student) => (
                 <tr 
                   key={student.studentId} 
-                  className={`border-b border-slate-100/80 hover:bg-slate-50/50 transition-colors ${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}`}
+                  className="border-b border-line bg-white hover:bg-surface-alt transition-colors"
                 >
                   <MarkEntryRow
                     student={student}
@@ -244,9 +245,12 @@ export default function MarkEntryPage() {
               ))}
               {(!students || students.length === 0) && (
                 <tr>
-                  <td colSpan={6} className="py-16 text-center">
-                    <Users size={32} className="text-slate-200 mx-auto mb-3" />
-                    <p className="text-slate-400 font-semibold text-sm">No students found in this class.</p>
+                  <td colSpan={6}>
+                    <DishuEmpty
+                      size={72}
+                      title="No students in this class"
+                      message="Students enrolled in this class will show up here for mark entry."
+                    />
                   </td>
                 </tr>
               )}
@@ -256,14 +260,13 @@ export default function MarkEntryPage() {
 
         {/* Footer */}
         {students?.length > 0 && (
-          <div className="flex items-center justify-between px-6 py-4 border-t border-slate-100 bg-slate-50/50">
-            <p className="text-[11px] text-slate-400 font-medium">
+          <div className="flex items-center justify-between px-6 py-4 border-t border-line bg-surface-alt">
+            <p className="text-sm text-muted-ink font-medium">
               {students.length} students · {enteredCount} marked · {absentCount} absent
             </p>
             {!isReadOnly && (
-              <Button onClick={handleSave} loading={saving} className="bg-primary text-white">
-                <Save size={14} className="mr-2" />
-                Save All Marks
+              <Button onClick={handleSave} loading={saving} leftIcon={<Save size={14} />}>
+                Save all marks
               </Button>
             )}
           </div>
@@ -275,7 +278,7 @@ export default function MarkEntryPage() {
         onClose={() => setShowBulkUpload(false)}
         onDownloadTemplate={handleDownloadTemplate}
         onUpload={handleBulkUpload}
-        title="Upload Marks for Subject"
+        title="Upload marks for subject"
         subtitle={`Upload marks for ${data?.examSubject?.subject?.name || ''}`}
       />
     </motion.div>

@@ -16,15 +16,13 @@ import {
     TableRow, 
     Badge, 
     Button,
-    Breadcrumb, 
-    BreadcrumbItem, 
-    BreadcrumbLink, 
-    BreadcrumbList, 
-    BreadcrumbPage, 
-    BreadcrumbSeparator,
-    Input
+    SearchInput,
+    Select,
+    IconTile,
+    LoadingState
 } from '@/component/ui/CustomUI';
-import { Users, Calendar, Eye, Search } from 'lucide-react';
+import { Users, Calendar, Eye } from 'lucide-react';
+import { DishuEmpty } from '@/components/Dishu';
 
 export default function StudentLeavesPage() {
     const { token, selectedRole, selectedUserId, user } = useAuth();
@@ -81,11 +79,11 @@ export default function StudentLeavesPage() {
     const getStatusBadge = (status) => {
         switch (status) {
             case 'APPROVED':
-                return <Badge className="bg-green-500 hover:bg-green-600 uppercase text-[10px]">Approved</Badge>;
+                return <Badge variant="success">Approved</Badge>;
             case 'REJECTED':
-                return <Badge variant="destructive" className="uppercase text-[10px]">Rejected</Badge>;
+                return <Badge variant="error">Rejected</Badge>;
             default:
-                return <Badge variant="outline" className="text-yellow-600 border-yellow-600 bg-yellow-50 uppercase text-[10px]">Pending</Badge>;
+                return <Badge variant="warning">Pending</Badge>;
         }
     };
 
@@ -95,102 +93,94 @@ export default function StudentLeavesPage() {
         leave.reason?.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    if (loading) return <div className="p-8 text-center text-slate-500 font-bold">Loading student leaves...</div>;
+    if (loading) return <LoadingState message="Loading student leaves..." />;
 
     return (
-        <div className="p-6 space-y-6 bg-slate-50 min-h-screen">
+        <div className="space-y-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <Breadcrumb>
-                    <BreadcrumbList>
-                        <BreadcrumbItem>
-                            <BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink>
-                        </BreadcrumbItem>
-                        <BreadcrumbSeparator />
-                        <BreadcrumbItem>
-                            <BreadcrumbPage>Student Leave Requests</BreadcrumbPage>
-                        </BreadcrumbItem>
-                    </BreadcrumbList>
-                </Breadcrumb>
                 
                 <div className="flex flex-wrap items-center gap-3">
-                    <select
+                    <Select
                         value={selectedStatus}
-                        onChange={(e) => setSelectedStatus(e.target.value)}
-                        className="bg-white border border-slate-200 rounded-md text-xs font-semibold text-slate-700 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer shadow-sm"
-                    >
-                        <option value="ALL">All Statuses</option>
-                        <option value="PENDING">Pending</option>
-                        <option value="APPROVED">Approved</option>
-                        <option value="REJECTED">Rejected</option>
-                    </select>
+                        onValueChange={setSelectedStatus}
+                        size="sm"
+                        aria-label="Status"
+                        className="w-48"
+                        options={[
+                            { value: 'ALL', label: 'All statuses' },
+                            { value: 'PENDING', label: 'Pending' },
+                            { value: 'APPROVED', label: 'Approved' },
+                            { value: 'REJECTED', label: 'Rejected' }
+                        ]}
+                    />
 
-                    <div className="relative w-full md:w-64">
-                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input
-                            type="search"
-                            placeholder="Search student or parent..."
-                            className="pl-8 bg-white"
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                    </div>
+                    <SearchInput
+                        placeholder="Search student or parent..."
+                        value={searchTerm}
+                        onValueChange={setSearchTerm}
+                        className="w-full md:w-64"
+                    />
                 </div>
             </div>
 
-            <Card className="shadow-md border-none overflow-hidden">
-                <CardHeader className="bg-primary text-primary-foreground p-4">
-                    <CardTitle className="text-lg flex items-center gap-2">
-                        <Users className="h-5 w-5" />
-                        Leaves Received from Students & Parents
+            <Card>
+                <CardHeader className="border-b border-line">
+                    <CardTitle className="flex items-center gap-3">
+                        <IconTile icon={Users} accent="grape" size="sm" />
+                        Leaves received from students & parents
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="p-0">
                     <div className="overflow-x-auto">
                         <Table>
-                            <TableHeader className="bg-slate-100/80">
+                            <TableHeader className="bg-surface-alt">
                                 <TableRow>
-                                    <TableHead className="font-bold py-4">Student Name</TableHead>
-                                    <TableHead className="font-bold">Sender Role</TableHead>
-                                    <TableHead className="font-bold">Duration</TableHead>
-                                    <TableHead className="font-bold">Status</TableHead>
-                                    <TableHead className="font-bold text-right pr-6">Action</TableHead>
+                                    <TableHead className="py-4 text-xs font-bold text-muted-ink">Student name</TableHead>
+                                    <TableHead className="text-xs font-bold text-muted-ink">Sender role</TableHead>
+                                    <TableHead className="text-xs font-bold text-muted-ink">Duration</TableHead>
+                                    <TableHead className="text-xs font-bold text-muted-ink">Status</TableHead>
+                                    <TableHead className="pr-6 text-right text-xs font-bold text-muted-ink">Action</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody className="bg-white">
                                 {filteredLeaves.length === 0 ? (
                                     <TableRow>
-                                        <TableCell colSpan={5} className="text-center py-12 text-muted-foreground italic">
-                                            No student leave requests found.
+                                        <TableCell colSpan={5} className="p-0">
+                                            <DishuEmpty
+                                                size={72}
+                                                title="No leave requests yet"
+                                                message="Leave requests from students and parents will show up here."
+                                            />
                                         </TableCell>
                                     </TableRow>
                                 ) : (
                                     filteredLeaves.map((leave) => (
-                                        <TableRow key={leave.id} className="hover:bg-blue-50/30 transition-colors">
+                                        <TableRow key={leave.id} className="border-b border-line transition-colors hover:bg-surface-alt">
                                             <TableCell className="py-4">
                                                 <div className="flex flex-col">
-                                                    <span className="font-semibold text-slate-800">{leave.student?.user?.name}</span>
-                                                    <span className="text-[11px] text-muted-foreground">Class ID: {leave.classId}</span>
+                                                    <span className="font-bold text-ink">{leave.student?.user?.name}</span>
+                                                    <span className="text-xs text-muted-ink">Class ID: {leave.classId}</span>
                                                 </div>
                                             </TableCell>
                                             <TableCell>
-                                                <Badge variant="secondary" className="font-normal capitalize">
+                                                <Badge variant="neutral" className="capitalize">
                                                     {leave.sender?.role?.toLowerCase() || 'Student'}
                                                 </Badge>
                                             </TableCell>
                                             <TableCell>
-                                                <div className="text-sm">
+                                                <div className="text-sm text-ink-soft">
                                                     {new Date(leave.startDate).toLocaleDateString()} - {new Date(leave.endDate).toLocaleDateString()}
                                                 </div>
                                             </TableCell>
                                             <TableCell>{getStatusBadge(leave.status)}</TableCell>
                                             <TableCell className="text-right pr-6">
-                                                <Button 
-                                                    variant="ghost" 
-                                                    size="sm" 
-                                                    className="hover:bg-primary hover:text-white"
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    leftIcon={<Eye className="h-4 w-4" />}
                                                     onClick={() => router.push(`/dashboard/leave/studentLeave/${leave.id}`)}
                                                 >
-                                                    <Eye className="h-4 w-4 mr-1" /> View Details
+                                                    View details
                                                 </Button>
                                             </TableCell>
                                         </TableRow>

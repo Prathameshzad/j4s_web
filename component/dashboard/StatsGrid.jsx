@@ -2,56 +2,44 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { 
-    Users, 
-    GraduationCap, 
-    School, 
-    CreditCard, 
-    Calendar, 
-    Bell, 
-    FileText, 
-    TrendingUp,
-    Zap
+import {
+    GraduationCap,
+    Calendar,
+    Bell,
+    FileText,
+    TrendingUp
 } from 'lucide-react';
-import { Badge } from '@/component/ui/CustomUI';
 
-const StatsCard = ({ title, value, icon: Icon, colorClass, textColor, bgClass, index, status, trend }) => (
+/** White stat tile with a tinted icon chip (design-system → StatsCard). */
+const StatsCard = ({ title, value, icon: Icon, textColor, bgClass, index, trend }) => (
     <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        whileHover={{ y: -2 }}
-        transition={{ 
-            duration: 0.4, 
+        transition={{
+            duration: 0.4,
             delay: index * 0.05,
-            ease: "easeOut" 
+            ease: "easeOut"
         }}
         className="h-full"
     >
-        <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-lg hover:border-primary/20 transition-all duration-300 flex flex-col justify-between h-full group relative overflow-hidden">
-            <div className="flex justify-between items-start mb-4 relative z-10">
-                <div className={`p-2.5 rounded-lg ${bgClass} ${textColor} group-hover:scale-105 transition-all duration-300 shadow-sm`}>
-                    {Icon && <Icon size={18} />}
+        <div className="bg-white p-4 rounded-2xl border border-line-strong flex flex-col justify-between h-full">
+            <div className="flex justify-between items-start mb-4">
+                <div className={`w-[42px] h-[42px] rounded-[13px] flex items-center justify-center ${bgClass} ${textColor}`}>
+                    {Icon && <Icon size={20} />}
                 </div>
-                {status && (
-                    <Badge className="bg-primary/5 text-primary border-none text-[8px] px-2 h-5 flex items-center font-bold tracking-wider uppercase rounded-md">
-                        {status}
-                    </Badge>
-                )}
             </div>
 
-            <div className="space-y-0.5 relative z-10">
-                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1.5">
+            <div className="space-y-0.5">
+                <p className="text-sm font-medium text-muted-ink leading-none mb-2">
                     {title}
                 </p>
-                <div className="flex items-baseline gap-1">
-                    <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-none">
-                        {value ?? '0'}
-                    </h2>
-                </div>
+                <h2 className="text-[28px] font-bold text-ink leading-none tracking-[-0.5px]">
+                    {value}
+                </h2>
                 {trend && (
-                    <div className="pt-3 flex items-center gap-1.5 border-t border-slate-50 dark:border-slate-800/50 mt-3">
-                        <TrendingUp size={10} className="text-emerald-500" />
-                        <p className="text-[9px] font-bold text-slate-500 dark:text-slate-400 tracking-wide uppercase">
+                    <div className="pt-3 flex items-center gap-1.5 border-t border-line mt-3">
+                        <TrendingUp size={12} className="text-mint" />
+                        <p className="text-xs font-medium text-muted-ink">
                             {trend}
                         </p>
                     </div>
@@ -61,49 +49,28 @@ const StatsCard = ({ title, value, icon: Icon, colorClass, textColor, bgClass, i
     </motion.div>
 );
 
-const StatsGrid = ({ stats = {}, role }) => {
-    const getStatsByRole = () => {
-        const r = role?.toUpperCase();
-        switch (r) {
-            case 'STUDENT':
-                return [
-                    { title: 'Attendance Record', value: stats.attendancePercentage ? `${stats.attendancePercentage}%` : '100%', icon: Calendar, colorClass: 'bg-orange-500', textColor: 'text-orange-600', bgClass: 'bg-orange-50', trend: 'Monthly Average', status: 'LIVE' },
-                    { title: 'Today\'s Sessions', value: stats.todayClasses || '0', icon: GraduationCap, colorClass: 'bg-blue-600', textColor: 'text-blue-600', bgClass: 'bg-blue-50', trend: 'Academic Schedule', status: 'ACTIVE' },
-                    { title: 'Pending Tasks', value: stats.pendingLeaves || '0', icon: FileText, colorClass: 'bg-purple-600', textColor: 'text-purple-600', bgClass: 'bg-purple-50', trend: 'Requires Action', status: 'URGENT' },
-                    { title: 'Official Notices', value: stats.activeNotices || '0', icon: Bell, colorClass: 'bg-rose-600', textColor: 'text-rose-600', bgClass: 'bg-rose-50', trend: 'Latest Updates' },
-                ];
-            case 'PARENT_STUDENT':
-                return [
-                    { title: 'Attendance Record', value: stats.attendancePercentage ? `${stats.attendancePercentage}%` : '100%', icon: Calendar, colorClass: 'bg-orange-500', textColor: 'text-orange-600', bgClass: 'bg-orange-50', trend: 'Monthly Average', status: 'LIVE' },
-                    { title: 'Today\'s Sessions', value: stats.todayClasses || '0', icon: GraduationCap, colorClass: 'bg-blue-600', textColor: 'text-blue-600', bgClass: 'bg-blue-50', trend: 'Academic Schedule', status: 'ACTIVE' },
-                    { title: 'Pending Homework', value: stats.pendingLeaves || '0', icon: FileText, colorClass: 'bg-purple-600', textColor: 'text-purple-600', bgClass: 'bg-purple-50', trend: 'Requires Action', status: 'URGENT' },
-                    { title: 'Official Notices', value: stats.activeNotices || '0', icon: Bell, colorClass: 'bg-rose-600', textColor: 'text-rose-600', bgClass: 'bg-rose-50', trend: 'Latest Updates' },
-                ];
-            case 'TEACHER':
-                return [
-                    { title: 'Active Classes', value: stats.assignedClasses || '0', icon: School, colorClass: 'bg-indigo-600', textColor: 'text-indigo-600', bgClass: 'bg-indigo-50', status: 'STAFF' },
-                    { title: 'Approval Queue', value: stats.pendingApprovals || '0', icon: FileText, colorClass: 'bg-orange-500', textColor: 'text-orange-600', bgClass: 'bg-orange-50', status: 'PENDING' },
-                    { title: 'Leave Registry', value: stats.myPendingLeaves || '0', icon: Calendar, colorClass: 'bg-teal-600', textColor: 'text-teal-600', bgClass: 'bg-teal-50' },
-                    { title: 'Department Signals', value: stats.totalNotices || '0', icon: Bell, colorClass: 'bg-rose-600', textColor: 'text-rose-600', bgClass: 'bg-rose-50' },
-                ];
-            case 'PARENT':
-                return [
-                    { title: 'Child Registry', value: stats.totalChildren || '0', icon: Users, colorClass: 'bg-blue-600', textColor: 'text-blue-600', bgClass: 'bg-blue-50', status: 'FAMILY' },
-                    { title: 'Outstanding Fees', value: `₹${(stats.unpaidFees || 0).toLocaleString()}`, icon: CreditCard, colorClass: 'bg-orange-500', textColor: 'text-orange-600', bgClass: 'bg-orange-50', status: 'UNPAID' },
-                    { title: 'Total Notices', value: stats.activeNotices || '0', icon: Bell, colorClass: 'bg-rose-600', textColor: 'text-rose-600', bgClass: 'bg-rose-50' },
-                    { title: 'Support Tickets', value: stats.activeTickets || '0', icon: Zap, colorClass: 'bg-emerald-600', textColor: 'text-emerald-600', bgClass: 'bg-emerald-50' },
-                ];
-            default: // INSTITUTE
-                return [
-                    { title: 'Total Enrollment', value: stats.totalStudents || '0', icon: Users, colorClass: 'bg-orange-500', textColor: 'text-orange-600', bgClass: 'bg-orange-50' },
-                    { title: 'Faculty Count', value: stats.totalTeachers || '0', icon: GraduationCap, colorClass: 'bg-blue-600', textColor: 'text-blue-600', bgClass: 'bg-blue-50' },
-                    { title: 'Classroom Nodes', value: stats.totalClasses || '0', icon: School, colorClass: 'bg-purple-600', textColor: 'text-purple-600', bgClass: 'bg-purple-50' },
-                    { title: 'System Revenue', value: `₹${(stats.pendingFees || 0).toLocaleString()}`, icon: CreditCard, colorClass: 'bg-emerald-600', textColor: 'text-emerald-600', bgClass: 'bg-emerald-50' },
-                ];
-        }
-    };
+const tone = {
+    brand: { textColor: 'text-brand', bgClass: 'bg-brand-soft' },
+    berry: { textColor: 'text-berry', bgClass: 'bg-berry-soft' },
+    mint: { textColor: 'text-mint', bgClass: 'bg-mint-soft' },
+    sun: { textColor: 'text-sun', bgClass: 'bg-sun-soft' },
+};
 
-    const displayStats = getStatsByRole();
+/** Figures for one student: shown to the student, and to a parent for the selected child. */
+const StatsGrid = ({ stats = {} }) => {
+    const hasAttendance = stats.attendancePercentage !== null && stats.attendancePercentage !== undefined;
+    const displayStats = [
+        {
+            title: 'Attendance',
+            value: hasAttendance ? `${stats.attendancePercentage}%` : '–',
+            icon: Calendar,
+            ...tone.berry,
+            trend: hasAttendance ? 'Last 30 days' : 'Not marked in the last 30 days',
+        },
+        { title: "Today's classes", value: stats.todayClasses ?? 0, icon: GraduationCap, ...tone.mint, trend: 'From the timetable' },
+        { title: 'Pending homework', value: stats.pendingHomework ?? 0, icon: FileText, ...tone.sun, trend: 'Not submitted yet' },
+        { title: 'New notices', value: stats.newNotices ?? 0, icon: Bell, ...tone.brand, trend: 'Last 7 days' },
+    ];
 
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">

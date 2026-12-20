@@ -7,7 +7,7 @@ import {
   ClipboardList, Plus, BookOpen, CheckCircle2, FileEdit,
   CalendarRange, Trash2, Eye, Settings, GraduationCap
 } from 'lucide-react';
-import { Button, Badge, StatsCard, Spinner } from '@/component/ui/CustomUI';
+import { Button, IconButton, ConfirmDialog, Badge, StatsCard, Spinner } from '@/component/ui/CustomUI';
 import { PageHeader } from '@/component/ui/CustomUI';
 import Table from '@/component/ui/Table/Table';
 import TableControls from '@/component/ui/Table/TableControls';
@@ -15,7 +15,6 @@ import { useAuth } from '@/app/context/AuthContext';
 import { useExams, useAcademicYears, useExamActions } from '@/hooks/useExam';
 import ExamStatusBadge from '@/component/exam/ExamStatusBadge';
 import ExamTypeTag from '@/component/exam/ExamTypeTag';
-import DeletePopup from '@/component/popup/DeletePopup';
 import toast from 'react-hot-toast';
 
 export default function ExamListPage() {
@@ -63,15 +62,16 @@ export default function ExamListPage() {
       accessor: 'name',
       render: (row) => (
         <div className="flex flex-col gap-1">
-          <button
+          <Button
+            variant="link"
             onClick={() => router.push(`/dashboard/exam/${row.id}`)}
-            className="text-sm font-bold text-slate-800 hover:text-primary transition-colors text-left"
+            className="self-start text-sm"
           >
             {row.name}
-          </button>
+          </Button>
           <div className="flex items-center gap-2">
             <ExamTypeTag type={row.examType} />
-            <span className="text-[10px] text-slate-450 font-medium">{row.academicYear?.name}</span>
+            <span className="text-xs text-muted-ink font-medium">{row.academicYear?.name}</span>
           </div>
         </div>
       )
@@ -81,10 +81,10 @@ export default function ExamListPage() {
       accessor: 'startDate',
       render: (row) => (
         <div className="flex flex-col gap-0.5">
-          <span className="text-[11px] font-semibold text-slate-700">
+          <span className="text-[13px] font-semibold text-ink-soft">
             {new Date(row.startDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
           </span>
-          <span className="text-[10px] text-slate-400">→ {new Date(row.endDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}</span>
+          <span className="text-xs text-faint">→ {new Date(row.endDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}</span>
         </div>
       )
     },
@@ -93,8 +93,8 @@ export default function ExamListPage() {
       accessor: 'examClasses',
       render: (row) => (
         <div className="flex items-center gap-2">
-          <GraduationCap size={14} className="text-primary" />
-          <span className="text-[11px] font-semibold text-slate-700">
+          <GraduationCap size={14} className="text-brand" />
+          <span className="text-[13px] font-semibold text-ink-soft">
             {row.examClasses?.length || 0} {row.examClasses?.length === 1 ? 'Class' : 'Classes'}
           </span>
         </div>
@@ -112,19 +112,18 @@ export default function ExamListPage() {
       <Button
         variant="outline"
         size="sm"
-        className="font-semibold text-[11px] h-9 rounded-md border-slate-200 hover:border-primary/40"
+        leftIcon={<Eye size={14} />}
         onClick={() => router.push(`/dashboard/exam/${row.id}`)}
       >
-        <Eye size={14} className="mr-1.5" />
         View
       </Button>
       {isInstitute && (
-        <button
+        <IconButton
+          label="Delete exam"
+          variant="danger-ghost"
+          icon={<Trash2 size={15} />}
           onClick={() => setDeleteTarget(row)}
-          className="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 rounded-md transition-all"
-        >
-          <Trash2 size={15} />
-        </button>
+        />
       )}
     </div>
   );
@@ -143,11 +142,10 @@ export default function ExamListPage() {
           isInstitute && (
             <Button
               key="create"
+              leftIcon={<Plus size={16} />}
               onClick={() => router.push('/dashboard/exam/create')}
-              className="bg-primary text-white"
             >
-              <Plus size={16} className="mr-2" />
-              New Exam
+              New exam
             </Button>
           ),
         ].filter(Boolean)}
@@ -157,12 +155,12 @@ export default function ExamListPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatsCard
           icon={ClipboardList}
-          title="Total Exams"
+          title="Total exams"
           value={total.toString().padStart(2, '0')}
-          status="All Time"
+          status="All time"
           statusVariant="primary"
-          iconColor="var(--primary)"
-          iconBg="bg-primary/5"
+          iconColor="#E8702A"
+          iconBg="bg-brand-soft"
         />
         <StatsCard
           icon={CheckCircle2}
@@ -170,24 +168,24 @@ export default function ExamListPage() {
           value={published.toString().padStart(2, '0')}
           status="Live"
           statusVariant="success"
-          iconColor="#10B981"
-          iconBg="bg-emerald-50"
+          iconColor="#0E8A68"
+          iconBg="bg-mint-soft"
         />
         <StatsCard
           icon={FileEdit}
           title="Draft"
           value={draft.toString().padStart(2, '0')}
-          trend="In Progress"
-          iconColor="#F59E0B"
-          iconBg="bg-amber-50"
+          trend="In progress"
+          iconColor="#C98A0B"
+          iconBg="bg-sun-soft"
         />
         <StatsCard
           icon={CalendarRange}
           title="Upcoming"
           value={upcoming.toString().padStart(2, '0')}
           trend="Scheduled"
-          iconColor="#8B5CF6"
-          iconBg="bg-purple-50"
+          iconColor="#5B4BB7"
+          iconBg="bg-grape-soft"
         />
       </div>
 
@@ -237,12 +235,14 @@ export default function ExamListPage() {
         </motion.div>
       </div>
 
-      <DeletePopup
-        isOpen={!!deleteTarget}
-        onClose={() => setDeleteTarget(null)}
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}
         onConfirm={handleDelete}
         loading={deleting}
-        title="Delete Examination?"
+        tone="danger"
+        confirmLabel="Delete now"
+        title="Delete examination?"
         message={`"${deleteTarget?.name}" and all its marks and results will be permanently deleted. This cannot be undone.`}
       />
     </motion.div>

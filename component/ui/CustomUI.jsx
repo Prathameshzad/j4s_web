@@ -18,4 +18,9 @@ export { ScrollArea } from './Separator/Separator';
 export * from './Dialog/Dialog';
 export { PageHeader } from './PageHeader';
 export { default as StatsCard } from './StatsCard';
+export * from './Chip/Chip';
+export * from './IconTile/IconTile';
+export * from './Skeleton/Skeleton';
+export * from './Switch/Switch';
+export * from './FileInput/FileInput';
 

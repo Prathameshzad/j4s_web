@@ -8,7 +8,6 @@ import {
     MapPin,
     GraduationCap,
     Calendar,
-    Clock,
     ChevronRight,
     Shield,
     Layers,
@@ -25,6 +24,11 @@ import {
     CardContent,
     Badge,
     Button,
+    IconTile,
+    LoadingState,
+    Tabs,
+    TabsList,
+    TabsTrigger,
     Select,
     SelectContent,
     SelectItem,
@@ -33,15 +37,16 @@ import {
     CardDescription
 } from '@/component/ui/CustomUI';
 import { motion, AnimatePresence } from 'framer-motion';
+import { DishuEmpty } from '@/components/Dishu';
 
 const DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
 
 const ACCENT_COLORS = [
-    { bg: 'bg-primary/5', border: 'border-primary/20', text: 'text-primary' },
-    { bg: 'bg-blue-50', border: 'border-blue-100', text: 'text-blue-600' },
-    { bg: 'bg-purple-50', border: 'border-purple-100', text: 'text-purple-600' },
-    { bg: 'bg-emerald-50', border: 'border-emerald-100', text: 'text-emerald-600' },
-    { bg: 'bg-rose-50', border: 'border-rose-100', text: 'text-rose-600' },
+    { bg: 'bg-brand-soft', border: 'border-brand-tint', text: 'text-brand-deep' },
+    { bg: 'bg-sky-soft', border: 'border-sky-100', text: 'text-sky-600' },
+    { bg: 'bg-grape-soft', border: 'border-purple-100', text: 'text-grape' },
+    { bg: 'bg-mint-soft', border: 'border-emerald-100', text: 'text-mint' },
+    { bg: 'bg-berry-soft', border: 'border-rose-100', text: 'text-berry' },
 ];
 
 const formatTime = (time) => {
@@ -145,34 +150,34 @@ export default function TimetablePage() {
             timeToMinutes(e.endTime) >= timeToMinutes(interval.end)
         );
         if (!entry) return (
-            <div className="h-full w-full border-r border-b border-slate-100 min-h-[90px] flex items-center justify-center bg-slate-50/30">
-                <div className="w-1 h-1 rounded-full bg-slate-200" />
+            <div className="h-full w-full border-r border-b border-line min-h-[90px] flex items-center justify-center bg-white">
+                <div className="w-1 h-1 rounded-full bg-line-strong" />
             </div>
         );
         const s = getColorForSubject(entry.subjectId);
         const isFirst = entry.startTime === interval.start;
         return (
-            <div className="h-full w-full border-r border-b border-slate-100 p-1.5 min-h-[90px] bg-white">
-                <div className={`h-full w-full rounded-md ${s.bg} border ${s.border} p-3 group/cell hover:shadow-md transition-all duration-300 flex flex-col justify-between overflow-hidden relative`}>
+            <div className="h-full w-full border-r border-b border-line p-1.5 min-h-[90px] bg-white">
+                <div className={`h-full w-full rounded-xl ${s.bg} border ${s.border} p-3 transition-colors duration-200 flex flex-col justify-between overflow-hidden relative`}>
                     {isFirst ? (
                         <div className="relative z-10">
-                            <h4 className={`text-[10px] font-black uppercase tracking-tight ${s.text} leading-tight mb-1 truncate`}>
+                            <h4 className={`text-[13px] font-bold ${s.text} leading-tight mb-1 truncate`}>
                                 {entry.subject?.name}
                             </h4>
                             <div className="space-y-0.5">
-                                <p className="text-[9px] font-bold text-slate-500 flex items-center gap-1">
+                                <p className="text-xs font-medium text-ink-soft flex items-center gap-1">
                                     {selectedRole === 'STAFF'
-                                        ? <><Layers size={10} className="opacity-50" /><span>{entry.class?.standard?.name}-{entry.class?.division?.name}</span></>
-                                        : <><User size={10} className="opacity-50" /><span>{entry.staff?.user?.name}</span></>}
+                                        ? <><Layers size={11} className="text-faint" /><span>{entry.class?.standard?.name}-{entry.class?.division?.name}</span></>
+                                        : <><User size={11} className="text-faint" /><span>{entry.staff?.user?.name}</span></>}
                                 </p>
-                                <p className="text-[9px] font-bold text-slate-400 flex items-center gap-1 italic">
-                                    <MapPin size={10} className="opacity-40" /><span>{entry.room || 'N/A'}</span>
+                                <p className="text-xs font-medium text-muted-ink flex items-center gap-1">
+                                    <MapPin size={11} className="text-faint" /><span>{entry.room || 'N/A'}</span>
                                 </p>
                             </div>
                         </div>
                     ) : (
                         <div className="h-full w-full flex items-center justify-center">
-                            <div className={`w-1 h-1 rounded-full ${s.text.replace('text-', 'bg-')} opacity-20`} />
+                            <div className={`w-1 h-1 rounded-full ${s.text.replace('text-', 'bg-')} opacity-30`} />
                         </div>
                     )}
                 </div>
@@ -180,29 +185,24 @@ export default function TimetablePage() {
         );
     };
 
-    if (loading) return (
-        <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-6">
-            <div className="w-16 h-16 bg-slate-50 rounded-md flex items-center justify-center animate-pulse border border-slate-100">
-                <Clock className="text-primary" size={32} />
-            </div>
-            <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px]">Synchronizing Timetable...</p>
-        </div>
-    );
+    if (loading) return <LoadingState message="Synchronizing timetable..." className="min-h-[60vh]" />;
 
     const dayEntries = (groupedTimetable[selectedDay] || [])
         .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
 
+    const footerCard = "p-5 relative overflow-hidden";
+    const footerTitle = "text-base font-bold text-ink mb-1";
+    const footerText = "text-sm text-muted-ink leading-relaxed";
+
     return (
         <div className="space-y-8 max-w-[1600px] mx-auto pb-10">
             {/* Header Section */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-200">
-                <div className="flex items-center gap-5">
-                    <div className="w-12 h-12 rounded-md bg-primary/5 flex items-center justify-center text-primary border border-primary/10">
-                        <Calendar size={24} />
-                    </div>
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-2">
+                <div className="flex items-center gap-4">
+                    <IconTile icon={Calendar} accent="mint" size="lg" />
                     <div>
-                        <h1 className="text-2xl font-black text-slate-900 tracking-tight uppercase font-header">Time Table</h1>
-                        <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mt-1">
+                        <h1 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">Time table</h1>
+                        <p className="text-sm text-muted-ink mt-0.5">
                             {selectedRole === 'STAFF' && `${displayName} · Teaching Node Operations`}
                             {selectedRole === 'STUDENT' && (timetable[0]?.class ? `${timetable[0].class.standard?.name} - ${timetable[0].class.division?.name}` : "Student Schedule")}
                             {selectedRole === 'PARENT' && `${selectedChild?.name ?? "Student Schedule"}`}
@@ -210,29 +210,29 @@ export default function TimetablePage() {
                     </div>
                 </div>
                 <div className="flex items-center gap-3">
-                    <Button variant="outline" className="h-11 rounded-md px-6 text-[10px] font-bold uppercase tracking-wider border-slate-200">
-                        <Download className="mr-2 h-4 w-4 opacity-50" /> Download Time Table
+                    <Button variant="outline" leftIcon={<Download className="h-4 w-4" />}>
+                        Download time table
                     </Button>
                 </div>
             </div>
 
             {/* Desktop View */}
-            <div className="hidden lg:block overflow-hidden rounded-md border border-slate-200 shadow-sm bg-white">
+            <div className="hidden lg:block overflow-hidden rounded-2xl border border-line-strong bg-white">
                 <div className="overflow-x-auto no-scrollbar">
                     <table className="w-full border-collapse">
                         <thead>
-                            <tr className="bg-slate-50/50">
-                                <th className="p-6 text-left border-r border-b border-slate-100 w-40">
-                                    <span className="text-[10px] font-bold uppercase text-slate-400 tracking-widest">Time Slot</span>
+                            <tr className="bg-surface-alt">
+                                <th className="px-5 py-4 text-left border-r border-b border-line w-40">
+                                    <span className="text-xs font-bold text-muted-ink">Time slot</span>
                                 </th>
                                 {visibleDays.map(day => (
-                                    <th key={day} className={`p-6 text-center border-r border-b border-slate-100 min-w-[180px] transition-all ${day === currentDayName ? 'bg-primary/5' : ''}`}>
-                                        <p className={`text-[11px] font-black uppercase tracking-widest ${day === currentDayName ? 'text-primary' : 'text-slate-900'}`}>
-                                            {day}
+                                    <th key={day} className={`px-5 py-4 text-center border-r border-b border-line min-w-[180px] transition-colors ${day === currentDayName ? 'bg-brand-soft' : ''}`}>
+                                        <p className={`text-xs font-bold ${day === currentDayName ? 'text-brand-deep' : 'text-muted-ink'}`}>
+                                            {day.charAt(0) + day.slice(1).toLowerCase()}
                                         </p>
                                         {day === currentDayName && (
                                             <div className="mt-1 flex justify-center">
-                                                <div className="w-1 h-1 rounded-full bg-primary animate-pulse" />
+                                                <div className="w-1 h-1 rounded-full bg-brand" />
                                             </div>
                                         )}
                                     </th>
@@ -242,20 +242,15 @@ export default function TimetablePage() {
                         <tbody>
                             {intervals.length === 0 ? (
                                 <tr>
-                                    <td colSpan={visibleDays.length + 1} className="p-24 text-center">
-                                        <div className="flex flex-col items-center justify-center space-y-4">
-                                            <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center text-slate-200 border border-slate-100">
-                                                <Layers size={32} />
-                                            </div>
-                                            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">No classes scheduled</p>
-                                        </div>
+                                    <td colSpan={visibleDays.length + 1}>
+                                        <DishuEmpty size={72} title="No classes scheduled" message="Your weekly timetable will show up here once it's published." />
                                     </td>
                                 </tr>
                             ) : intervals.map((iv, idx) => (
                                 <tr key={idx} className="group/row">
-                                    <td className="p-6 border-r border-b border-slate-100 align-top bg-slate-50/30 group-hover/row:bg-slate-50 transition-colors">
-                                        <span className="text-lg font-black text-slate-900 tracking-tight block uppercase leading-none font-header">{formatTime(iv.start).split(' ')[0]}</span>
-                                        <span className="text-[9px] font-bold text-slate-400 mt-1 block uppercase tracking-widest">{formatTime(iv.start).split(' ')[1]}</span>
+                                    <td className="px-5 py-4 border-r border-b border-line align-top bg-white group-hover/row:bg-surface-alt transition-colors">
+                                        <span className="text-lg font-bold text-ink tracking-tight block leading-none">{formatTime(iv.start).split(' ')[0]}</span>
+                                        <span className="text-xs font-medium text-muted-ink mt-1 block">{formatTime(iv.start).split(' ')[1]}</span>
                                     </td>
                                     {visibleDays.map(day => (
                                         <td key={`${day}-${idx}`} className="p-0">{renderGridCell(day, iv)}</td>
@@ -269,29 +264,21 @@ export default function TimetablePage() {
 
             {/* Mobile View */}
             <div className="lg:hidden space-y-6">
-                <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
-                    {DAYS.map(day => (
-                        <button
-                            key={day}
-                            onClick={() => setSelectedDay(day)}
-                            className={`flex-shrink-0 px-6 py-3 rounded-md font-bold text-[10px] uppercase tracking-wider transition-all duration-300 ${selectedDay === day
-                                ? 'bg-primary text-white shadow-md shadow-primary/10'
-                                : 'bg-white text-slate-500 border border-slate-200'
-                                }`}
-                        >
-                            {day.substring(0, 3)}
-                        </button>
-                    ))}
-                </div>
+                <Tabs value={selectedDay} onValueChange={setSelectedDay}>
+                    <TabsList className="flex w-full overflow-x-auto no-scrollbar">
+                        {DAYS.map(day => (
+                            <TabsTrigger key={day} value={day} className="flex-shrink-0 font-bold text-[13px]">
+                                {day.charAt(0) + day.substring(1, 3).toLowerCase()}
+                            </TabsTrigger>
+                        ))}
+                    </TabsList>
+                </Tabs>
 
-                <div className="space-y-4">
+                <div className="space-y-3">
                     {dayEntries.length === 0 && (
-                        <div className="py-24 flex flex-col items-center justify-center space-y-4 bg-slate-50 rounded-md border-2 border-dashed border-slate-200">
-                            <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center text-slate-200 border border-slate-100 shadow-sm">
-                                <Calendar size={32} />
-                            </div>
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">No Classes Today</p>
-                        </div>
+                        <Card>
+                            <DishuEmpty title="No classes today" message="Enjoy the break! Classes for this day will show up here." />
+                        </Card>
                     )}
 
                     {dayEntries.map((entry, idx) => (
@@ -301,28 +288,28 @@ export default function TimetablePage() {
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: idx * 0.05 }}
                         >
-                            <Card className="overflow-hidden group border-slate-200 shadow-sm">
+                            <Card className="overflow-hidden">
                                 <div className="flex min-h-[100px]">
-                                    <div className="w-24 bg-slate-50 p-6 flex flex-col justify-center items-center border-r border-slate-100 group-hover:bg-primary/5 transition-colors">
-                                        <p className="text-lg font-black text-slate-900 tracking-tight leading-none font-header">{formatTime(entry.startTime).split(' ')[0]}</p>
-                                        <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest mt-1">{formatTime(entry.startTime).split(' ')[1]}</p>
+                                    <div className="w-24 bg-surface-alt p-5 flex flex-col justify-center items-center border-r border-line">
+                                        <p className="text-lg font-bold text-ink tracking-tight leading-none">{formatTime(entry.startTime).split(' ')[0]}</p>
+                                        <p className="text-xs font-medium text-muted-ink mt-1">{formatTime(entry.startTime).split(' ')[1]}</p>
                                     </div>
-                                    <div className="flex-1 p-6 flex flex-col justify-center space-y-2">
+                                    <div className="flex-1 p-5 flex flex-col justify-center space-y-2">
                                         <div className="flex items-center gap-2">
-                                            <Badge variant="primary" className="h-5 px-2 text-[8px] uppercase tracking-widest font-bold">
+                                            <Badge variant="primary">
                                                 {entry.subject?.name}
                                             </Badge>
                                         </div>
-                                        <h3 className="text-lg font-black text-slate-900 tracking-tight uppercase leading-tight group-hover:text-primary transition-colors font-header">
+                                        <h3 className="text-base font-bold text-ink leading-tight">
                                             {entry.subject?.name}
                                         </h3>
                                         <div className="flex flex-col gap-1">
-                                            <div className="flex items-center gap-1.5 text-slate-500 font-bold text-[9px] uppercase tracking-widest">
-                                                <User size={10} className="opacity-50" />
+                                            <div className="flex items-center gap-1.5 text-ink-soft font-medium text-xs">
+                                                <User size={12} className="text-faint" />
                                                 <span>{selectedRole === 'STAFF' ? `${entry.class?.standard?.name}-${entry.class?.division?.name}` : entry.staff?.user?.name}</span>
                                             </div>
-                                            <div className="flex items-center gap-1.5 text-slate-400 font-bold text-[9px] uppercase tracking-widest italic opacity-60">
-                                                <MapPin size={10} className="opacity-40" />
+                                            <div className="flex items-center gap-1.5 text-muted-ink font-medium text-xs">
+                                                <MapPin size={12} className="text-faint" />
                                                 <span>{entry.room || 'Node 102'}</span>
                                             </div>
                                         </div>
@@ -335,30 +322,27 @@ export default function TimetablePage() {
             </div>
 
             {/* Status Footer */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
                 {selectedRole === 'STUDENT' && (
                     <>
-                        <Card className="bg-slate-900 text-white border-none shadow-lg p-8 relative overflow-hidden group">
-                            <Shield className="absolute top-6 right-6 h-12 w-12 text-primary opacity-10 group-hover:scale-110 transition-transform" />
-                            <h4 className="text-xs font-bold uppercase tracking-widest mb-3 text-primary">Academic Growth</h4>
-                            <p className="text-slate-400 font-semibold text-[11px] leading-relaxed">
+                        <Card className={footerCard}>
+                            <IconTile icon={Shield} accent="orange" size="sm" className="mb-3" />
+                            <h4 className={footerTitle}>Academic growth</h4>
+                            <p className={footerText}>
                                 Your journey to excellence starts with a single step. Keep learning and growing!
                             </p>
                         </Card>
-                        <Card className="bg-primary text-white border-none shadow-xl p-8 relative overflow-hidden group">
-                            <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary to-orange-600 opacity-90" />
-                            <Zap className="absolute top-6 right-6 h-12 w-12 text-white opacity-20 group-hover:scale-110 transition-transform relative z-10" />
-                            <div className="relative z-10">
-                                <h4 className="text-xs font-bold uppercase tracking-widest mb-3 text-white/90">Skill Mastery</h4>
-                                <p className="text-white font-semibold text-[11px] leading-relaxed">
-                                    Every class is an opportunity to sharpen your mind and build your bright future.
-                                </p>
-                            </div>
+                        <Card className={footerCard}>
+                            <IconTile icon={Zap} accent="sky" size="sm" className="mb-3" />
+                            <h4 className={footerTitle}>Skill mastery</h4>
+                            <p className={footerText}>
+                                Every class is an opportunity to sharpen your mind and build your bright future.
+                            </p>
                         </Card>
-                        <Card className="p-8 relative overflow-hidden group border-slate-200">
-                            <Layers className="absolute top-6 right-6 h-12 w-12 text-slate-200 opacity-20 group-hover:scale-110 transition-transform" />
-                            <h4 className="text-xs font-bold uppercase tracking-widest mb-3 text-slate-500">Weekly Progress</h4>
-                            <p className="text-slate-500 font-semibold text-[11px] leading-relaxed">
+                        <Card className={footerCard}>
+                            <IconTile icon={Layers} accent="grape" size="sm" className="mb-3" />
+                            <h4 className={footerTitle}>Weekly progress</h4>
+                            <p className={footerText}>
                                 {timetable.length} active sessions scheduled this week. Consistency is the key!
                             </p>
                         </Card>
@@ -366,27 +350,24 @@ export default function TimetablePage() {
                 )}
                 {selectedRole === 'STAFF' && (
                     <>
-                        <Card className="bg-slate-900 text-white border-none shadow-lg p-8 relative overflow-hidden group">
-                            <Shield className="absolute top-6 right-6 h-12 w-12 text-primary opacity-10 group-hover:scale-110 transition-transform" />
-                            <h4 className="text-xs font-bold uppercase tracking-widest mb-3 text-primary">Teaching Impact</h4>
-                            <p className="text-slate-400 font-semibold text-[11px] leading-relaxed">
-                                You aren't just teaching a class; you're shaping the future leaders of tomorrow.
+                        <Card className={footerCard}>
+                            <IconTile icon={Shield} accent="orange" size="sm" className="mb-3" />
+                            <h4 className={footerTitle}>Teaching impact</h4>
+                            <p className={footerText}>
+                                You aren&apos;t just teaching a class; you&apos;re shaping the future leaders of tomorrow.
                             </p>
                         </Card>
-                        <Card className="bg-primary text-white border-none shadow-xl p-8 relative overflow-hidden group">
-                            <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary to-orange-600 opacity-90" />
-                            <Zap className="absolute top-6 right-6 h-12 w-12 text-white opacity-20 group-hover:scale-110 transition-transform relative z-10" />
-                            <div className="relative z-10">
-                                <h4 className="text-xs font-bold uppercase tracking-widest mb-3 text-white/90">Class Harmony</h4>
-                                <p className="text-white font-semibold text-[11px] leading-relaxed">
-                                    Your guidance is the compass that leads students to their fullest potential.
-                                </p>
-                            </div>
+                        <Card className={footerCard}>
+                            <IconTile icon={Zap} accent="sky" size="sm" className="mb-3" />
+                            <h4 className={footerTitle}>Class harmony</h4>
+                            <p className={footerText}>
+                                Your guidance is the compass that leads students to their fullest potential.
+                            </p>
                         </Card>
-                        <Card className="p-8 relative overflow-hidden group border-slate-200">
-                            <Layers className="absolute top-6 right-6 h-12 w-12 text-slate-200 opacity-20 group-hover:scale-110 transition-transform" />
-                            <h4 className="text-xs font-bold uppercase tracking-widest mb-3 text-slate-500">Node Load</h4>
-                            <p className="text-slate-500 font-semibold text-[11px] leading-relaxed">
+                        <Card className={footerCard}>
+                            <IconTile icon={Layers} accent="grape" size="sm" className="mb-3" />
+                            <h4 className={footerTitle}>Node load</h4>
+                            <p className={footerText}>
                                 Managing {timetable.length} active teaching sessions across institutional cycles.
                             </p>
                         </Card>
@@ -394,27 +375,24 @@ export default function TimetablePage() {
                 )}
                 {selectedRole === 'PARENT' && (
                     <>
-                        <Card className="bg-slate-900 text-white border-none shadow-lg p-8 relative overflow-hidden group">
-                            <Shield className="absolute top-6 right-6 h-12 w-12 text-primary opacity-10 group-hover:scale-110 transition-transform" />
-                            <h4 className="text-xs font-bold uppercase tracking-widest mb-3 text-primary">Growth Tracking</h4>
-                            <p className="text-slate-400 font-semibold text-[11px] leading-relaxed">
-                                Stay connected with your child's academic journey and celebrate every milestone.
+                        <Card className={footerCard}>
+                            <IconTile icon={Shield} accent="orange" size="sm" className="mb-3" />
+                            <h4 className={footerTitle}>Growth tracking</h4>
+                            <p className={footerText}>
+                                Stay connected with your child&apos;s academic journey and celebrate every milestone.
                             </p>
                         </Card>
-                        <Card className="bg-primary text-white border-none shadow-xl p-8 relative overflow-hidden group">
-                            <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary to-orange-600 opacity-90" />
-                            <Zap className="absolute top-6 right-6 h-12 w-12 text-white opacity-20 group-hover:scale-110 transition-transform relative z-10" />
-                            <div className="relative z-10">
-                                <h4 className="text-xs font-bold uppercase tracking-widest mb-3 text-white/90">Future Ready</h4>
-                                <p className="text-white font-semibold text-[11px] leading-relaxed">
-                                    Consistent learning today builds the foundation for a successful tomorrow.
-                                </p>
-                            </div>
+                        <Card className={footerCard}>
+                            <IconTile icon={Zap} accent="sky" size="sm" className="mb-3" />
+                            <h4 className={footerTitle}>Future ready</h4>
+                            <p className={footerText}>
+                                Consistent learning today builds the foundation for a successful tomorrow.
+                            </p>
                         </Card>
-                        <Card className="p-8 relative overflow-hidden group border-slate-200">
-                            <Layers className="absolute top-6 right-6 h-12 w-12 text-slate-200 opacity-20 group-hover:scale-110 transition-transform" />
-                            <h4 className="text-xs font-bold uppercase tracking-widest mb-3 text-slate-500">Learning Support</h4>
-                            <p className="text-slate-500 font-semibold text-[11px] leading-relaxed">
+                        <Card className={footerCard}>
+                            <IconTile icon={Layers} accent="grape" size="sm" className="mb-3" />
+                            <h4 className={footerTitle}>Learning support</h4>
+                            <p className={footerText}>
                                 Supporting {timetable.length} core subject sessions for balanced academic development.
                             </p>
                         </Card>

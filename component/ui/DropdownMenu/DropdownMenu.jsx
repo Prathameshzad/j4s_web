@@ -64,6 +64,12 @@ export const DropdownMenu = ({ children, className = '' }) => {
   );
 };
 
+/**
+ * @param {Object} props
+ * @param {React.ReactNode} [props.children]
+ * @param {React.ReactElement} [props.render]
+ * @param {() => void} [props.onClick] injected by DropdownMenu
+ */
 export const DropdownMenuTrigger = ({ children, render, onClick }) => {
   const props = { onClick, ...(children?.props || {}) };
   if (render) return React.cloneElement(render, props);
@@ -77,7 +83,7 @@ export const DropdownMenuContent = ({ children, className = '', align, ...props 
   const defaultPos = hasPos ? '' : 'top-full mt-2';
 
   return (
-    <div className={`absolute z-50 rounded-2xl bg-white shadow-2xl border border-slate-200 focus:outline-none dark:border-slate-800 dark:bg-slate-900 ${alignmentClass} ${defaultPos} ${className}`} {...props}>
+    <div className={`absolute z-50 rounded-xl bg-white shadow-lg border border-line-strong focus:outline-none dark:border-slate-800 dark:bg-slate-900 ${alignmentClass} ${defaultPos} ${className}`} {...props}>
       {children}
     </div>
   );
@@ -110,7 +116,7 @@ export const DropdownMenuItem = ({ children, onClick, className = '', ...props }
  * @param {React.ReactNode} [props.children]
  * @param {string} [props.className]
  */
-export const DropdownMenuLabel = ({ children, className = '', ...props }) => <div className={`px-4 py-2 text-xs font-bold text-gray-500 uppercase tracking-wider ${className}`} {...props}>{children}</div>;
+export const DropdownMenuLabel = ({ children, className = '', ...props }) => <div className={`px-4 py-2 text-xs font-bold text-muted-ink ${className}`} {...props}>{children}</div>;
 
 /**
  * @param {Object} props

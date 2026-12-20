@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useAuth } from '@/app/context/AuthContext';
-import { Card, CardContent, CardHeader, CardTitle, Input, Button, Textarea, Label } from '@/component/ui/CustomUI';
+import { Card, CardContent, CardHeader, CardTitle, Input, Button, Textarea, Field, Badge, UserAvatar } from '@/component/ui/CustomUI';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 
@@ -101,60 +101,53 @@ export const LeaveForm = () => {
     };
 
     return (
-        <Card className="w-full max-w-2xl mx-auto shadow-lg border-t-4 border-t-primary">
-            <CardHeader>
-                <CardTitle className="text-2xl font-bold text-center">Apply for Leave</CardTitle>
+        <Card className="w-full max-w-2xl mx-auto">
+            <CardHeader className="p-5 sm:p-6 border-b border-line">
+                <CardTitle className="text-xl font-bold text-ink">Apply for leave</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-5 sm:p-6">
                 <form onSubmit={handleSubmit} className="space-y-6">
                     {/* The student selection is now handled globally in the header for Parents */}
                     {selectedRole === 'PARENT' && selectedChild && (
-                        <div className="bg-primary/5 border border-primary/10 rounded-xl p-4 flex items-center justify-between mb-4">
+                        <div className="bg-surface-alt border border-line-strong rounded-xl p-4 flex items-center justify-between mb-4">
                             <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold">
-                                    {selectedChild.name?.charAt(0)}
-                                </div>
+                                <UserAvatar name={selectedChild.name || ''} size={40} />
                                 <div>
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Applying for</p>
-                                    <h3 className="text-sm font-black text-slate-900 uppercase">{selectedChild.name}</h3>
+                                    <p className="text-xs text-muted-ink">Applying for</p>
+                                    <h3 className="text-[15px] font-bold text-ink">{selectedChild.name}</h3>
                                 </div>
                             </div>
-                            <Badge variant="outline" className="h-6 border-primary/20 text-primary text-[9px] uppercase font-bold">
+                            <Badge variant="primary">
                                 {selectedChild.className}
                             </Badge>
                         </div>
                     )}
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="startDate">Start Date</Label>
-                            <Input 
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <Field label="Start date">
+                            <Input
                                 id="startDate"
                                 name="startDate"
                                 type="date"
                                 required
                                 value={formData.startDate}
                                 onChange={handleChange}
-                                className="focus:ring-2 focus:ring-primary"
                             />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="endDate">End Date</Label>
-                            <Input 
+                        </Field>
+                        <Field label="End date">
+                            <Input
                                 id="endDate"
                                 name="endDate"
                                 type="date"
                                 required
                                 value={formData.endDate}
                                 onChange={handleChange}
-                                className="focus:ring-2 focus:ring-primary"
                             />
-                        </div>
+                        </Field>
                     </div>
 
-                    <div className="space-y-2">
-                        <Label htmlFor="reason">Reason for Leave</Label>
-                        <Textarea 
+                    <Field label="Reason for leave">
+                        <Textarea
                             id="reason"
                             name="reason"
                             placeholder="Please provide a clear reason for your leave..."
@@ -162,16 +155,16 @@ export const LeaveForm = () => {
                             rows={4}
                             value={formData.reason}
                             onChange={handleChange}
-                            className="focus:ring-2 focus:ring-primary"
                         />
-                    </div>
+                    </Field>
 
-                    <Button 
-                        type="submit" 
-                        className="w-full py-6 text-lg font-semibold transition-all hover:scale-[1.01]" 
-                        disabled={loading}
+                    <Button
+                        type="submit"
+                        size="lg"
+                        fullWidth
+                        loading={loading}
                     >
-                        {loading ? 'Submitting...' : 'Submit Leave Application'}
+                        {loading ? 'Submitting...' : 'Submit leave application'}
                     </Button>
                 </form>
             </CardContent>

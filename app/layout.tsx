@@ -1,18 +1,14 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { DM_Sans } from "next/font/google";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta",
+// Brand typeface (same as the mobile app) – exposed as --font-dm-sans for the design tokens.
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "700"],
 });
 
-import { Caveat } from "next/font/google";
-
-const caveat = Caveat({
-  variable: "--font-caveat",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Shiksha Disha - Academic Excellence Portal",
@@ -55,7 +51,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakartaSans.variable} ${caveat.variable} h-full antialiased`}
+      className={`${dmSans.variable} h-full antialiased`}
       style={{ colorScheme: 'light' }}
       suppressHydrationWarning
     >

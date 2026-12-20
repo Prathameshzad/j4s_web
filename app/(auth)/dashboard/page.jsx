@@ -1,98 +1,82 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import TeacherDashboard from '../../../component/layout/TeacherDashboard';
 import StudentDashboard from '../../../component/layout/StudentDashboard';
 import ParentDashboard from '../../../component/layout/ParentDashboard';
-import DashboardHeader from '../../../component/dashboard/DashboardHeader';
-import StatsGrid from '../../../component/dashboard/StatsGrid';
-import RecentNotices from '../../../component/dashboard/RecentNotices';
-import DashboardCharts from '../../../component/dashboard/DashboardCharts';
+import { Button, LoadingState } from '@/component/ui/CustomUI';
+import { DishuEmpty } from '@/components/Dishu';
 
 const DashboardPage = () => {
     const { token, selectedProfile, selectedChild } = useAuth();
     const [stats, setStats] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
+    const [attempt, setAttempt] = useState(0);
 
-    useEffect(() => {
-        const fetchDashboardData = async () => {
-            if (!token || !selectedProfile) return;
-            
-            setLoading(true);
-            try {
-                const role = selectedProfile.role.toLowerCase();
-                // Map frontend roles to backend endpoint types
-                const endpointType = role === 'teacher' ? 'staff' : role;
-                const idParam = role === 'teacher' ? 'staffId' : `${role}Id`;
-                
-                const url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/dashboard/${endpointType}`);
-                url.searchParams.append('instituteId', selectedProfile.instituteId);
-                url.searchParams.append(idParam, selectedProfile.profileId || selectedProfile.userId);
+    const loadDashboard = useCallback(async () => {
+        const role = selectedProfile.role.toLowerCase();
+        // Teachers are STAFF in the API
+        const type = role === 'teacher' ? 'staff' : role;
+        const url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/dashboard/${type}`);
+        url.searchParams.append(`${type}Id`, selectedProfile.profileId || selectedProfile.userId);
 
-                const res = await fetch(url.toString(), {
-                    headers: { 
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    }
-                });
-                const data = await res.json();
-                
-                if (data.success) {
-                    setStats(data.data);
-                }
-            } catch (err) {
-                console.error('Failed to fetch dashboard stats', err);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchDashboardData();
+        const res = await fetch(url.toString(), { headers: { 'Authorization': `Bearer ${token}` } });
+        const result = await res.json();
+        if (!result.success) throw new Error(result.message);
+        return result.data;
     }, [token, selectedProfile]);
 
-    if (loading) {
+    useEffect(() => {
+        if (!token || !selectedProfile) return;
+        // When the profile is switched, an answer for the previous one must not be shown.
+        let current = true;
+        const open = async () => {
+            setLoading(true);
+            setFailed(false);
+            try {
+                const data = await loadDashboard();
+                if (current) setStats(data);
+            } catch (err) {
+                console.error('Failed to load the dashboard', err);
+                if (current) setFailed(true);
+            } finally {
+                if (current) setLoading(false);
+            }
+        };
+        open();
+        return () => { current = false; };
+    }, [token, selectedProfile, loadDashboard, attempt]);
+
+    // Update the figures in place, without going back to the loading screen.
+    const refresh = () => loadDashboard().then(setStats).catch((err) => console.error('Failed to refresh the dashboard', err));
+
+    if (loading) return <LoadingState message="Loading your dashboard" className="min-h-[60vh]" />;
+
+    if (failed || !stats) {
         return (
-            <div className="flex min-h-[60vh] items-center justify-center">
-                <div className="flex flex-col items-center gap-4">
-                    <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent shadow-xl shadow-primary/20"></div>
-                    <p className="text-xs font-black uppercase tracking-[4px] text-slate-500 animate-pulse">
-                        Synchronizing...
-                    </p>
-                </div>
+            <div className="flex min-h-[60vh] flex-col items-center justify-center">
+                <DishuEmpty title="Could not load your dashboard" message="Check your connection and try again." />
+                <Button onClick={() => setAttempt((n) => n + 1)}>Try again</Button>
             </div>
         );
     }
-
-    if (!stats) return null;
 
     const renderDashboard = () => {
         const role = selectedProfile?.role?.toLowerCase();
         switch (role) {
             case 'teacher':
             case 'staff':
-                return <TeacherDashboard stats={stats} role={selectedProfile.role} />;
+                return <TeacherDashboard stats={stats} />;
             case 'student':
-                return <StudentDashboard stats={stats} role={selectedProfile.role} />;
+                return <StudentDashboard stats={stats} />;
             case 'parent':
                 const activeKey = selectedChild?.id || selectedChild?.studentId || 'parent-dashboard';
-                return <ParentDashboard key={activeKey} stats={stats} role={selectedProfile.role} />;
+                return <ParentDashboard key={activeKey} stats={stats} onRefresh={refresh} />;
             default:
-                return (
-                    <div className="space-y-8">
-                        <DashboardHeader />
-                        <StatsGrid stats={stats.stats || stats.overview} role={selectedProfile?.role} />
-                        <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-                            <div className="xl:col-span-2">
-                                <DashboardCharts data={stats} role={selectedProfile?.role} />
-                            </div>
-                            <div className="xl:col-span-1">
-                                <RecentNotices notices={stats.recentNotices} />
-                            </div>
-                        </div>
-                    </div>
-                );
+                return null;
         }
     };
 

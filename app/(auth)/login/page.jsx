@@ -3,12 +3,13 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useRouter } from 'next/navigation';
-import { Button, Input } from "@/component/ui/CustomUI"
+import { Button, Input, Field, Tabs, TabsList, TabsTrigger } from "@/component/ui/CustomUI"
 import { Command, ArrowLeft, CheckCircle2, ShieldCheck, Zap, Star } from "lucide-react"
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
 import Navbar from '@/component/Navbar';
+import Dishu from '@/components/Dishu';
 
 const LoginPage = () => {
     const [loginType, setLoginType] = useState('phone');
@@ -94,16 +95,18 @@ const LoginPage = () => {
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="mb-10"
+                            className="mb-8"
                         >
-                            <Link href="/" className="flex items-center gap-3">
-                                <div className="flex h-16 w-16 items-center justify-center">
-                                    <img src="/justlogo.png" alt="Logo" className="h-full w-full object-contain" />
-                                </div>
-                                <span className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-                                    Shiksha Disha
-                                </span>
+                            <Link href="/" className="flex items-center gap-2">
+                                <img src="/justlogo.png" alt="Shiksha Disha" className="h-10 w-10 object-contain" />
+                                <span className="text-xl font-bold tracking-tight text-ink">Shiksha Disha</span>
                             </Link>
+                            <div className="mt-8 flex items-end gap-3">
+                                <Dishu size={96} className="-mb-2" />
+                                <div className="mb-6 rounded-2xl rounded-bl-sm border border-line-strong bg-brand-soft px-4 py-2.5 text-sm font-medium text-ink">
+                                    {step === 1 ? "Hi, I'm Dishu! Let's get you signed in." : 'Almost there. Enter the code we sent.'}
+                                </div>
+                            </div>
                         </motion.div>
 
                         <motion.div
@@ -112,7 +115,7 @@ const LoginPage = () => {
                             transition={{ delay: 0.1 }}
                         >
                             <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-                                {step === 1 ? 'Sign in' : 'Verify Identity'}
+                                {step === 1 ? 'Sign in' : 'Verify it is you'}
                             </h2>
                             <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
                                 {step === 1
@@ -132,27 +135,14 @@ const LoginPage = () => {
                                         onSubmit={handleSendOtp}
                                         className="space-y-6"
                                     >
-                                        <div className="flex gap-2 p-1 bg-slate-100 dark:bg-slate-900 rounded-2xl">
-                                            <button
-                                                type="button"
-                                                onClick={() => setLoginType('phone')}
-                                                className={`flex-1 py-2 text-sm font-semibold rounded-xl transition-all ${loginType === 'phone' ? 'bg-white text-orange-600 shadow-sm dark:bg-slate-800' : 'text-slate-500'}`}
-                                            >
-                                                Mobile
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => setLoginType('email')}
-                                                className={`flex-1 py-2 text-sm font-semibold rounded-xl transition-all ${loginType === 'email' ? 'bg-white text-orange-600 shadow-sm dark:bg-slate-800' : 'text-slate-500'}`}
-                                            >
-                                                Email
-                                            </button>
-                                        </div>
+                                        <Tabs value={loginType} onValueChange={setLoginType}>
+                                            <TabsList className="flex w-full">
+                                                <TabsTrigger value="phone" className="flex-1 font-semibold">Mobile</TabsTrigger>
+                                                <TabsTrigger value="email" className="flex-1 font-semibold">Email</TabsTrigger>
+                                            </TabsList>
+                                        </Tabs>
 
-                                        <div className="space-y-2">
-                                            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                                                {loginType === 'phone' ? 'Phone Number' : 'Email Address'}
-                                            </label>
+                                        <Field label={loginType === 'phone' ? 'Phone number' : 'Email address'}>
                                             <Input
                                                 type={loginType === 'phone' ? 'tel' : 'email'}
                                                 placeholder={loginType === 'phone' ? 'e.g. 9876543210' : 'e.g. alex@school.com'}
@@ -168,9 +158,8 @@ const LoginPage = () => {
                                                         setIdentifier(e.target.value);
                                                     }
                                                 }}
-                                                className="h-12 rounded-2xl border-slate-200 focus:border-orange-500 dark:border-slate-800"
                                             />
-                                        </div>
+                                        </Field>
 
                                         {error && (
                                             <motion.p
@@ -184,10 +173,10 @@ const LoginPage = () => {
 
                                         <Button
                                             type="submit"
-                                            disabled={loading}
-                                            className="w-full h-14 rounded-2xl bg-orange-500 text-lg font-semibold text-white shadow-xl shadow-orange-500/20 hover:bg-orange-600 transition-all"
+                                            loading={loading}
+                                            fullWidth
                                         >
-                                            {loading ? 'Sending Code...' : 'Request Verification'}
+                                            {loading ? 'Sending Code...' : 'Request verification'}
                                         </Button>
                                     </motion.form>
                                 ) : (
@@ -201,18 +190,22 @@ const LoginPage = () => {
                                     >
                                         <div className="space-y-4">
                                             <div className="flex justify-between items-center">
-                                                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                                                    Verification Code
+                                                <label htmlFor="otp-code" className="text-sm font-medium text-ink">
+                                                    Verification code
                                                 </label>
-                                                <button
+                                                <Button
                                                     type="button"
+                                                    variant="link"
+                                                    size="xs"
                                                     onClick={() => setStep(1)}
-                                                    className="text-xs font-semibold text-orange-600 hover:underline flex items-center gap-1"
+                                                    leftIcon={<ArrowLeft className="h-3 w-3" />}
+                                                    className="text-brand-text"
                                                 >
-                                                    <ArrowLeft className="h-3 w-3" /> Change {loginType}
-                                                </button>
+                                                    Change {loginType}
+                                                </Button>
                                             </div>
                                             <Input
+                                                id="otp-code"
                                                 type="text"
                                                 maxLength={4}
                                                 autoFocus
@@ -220,7 +213,7 @@ const LoginPage = () => {
                                                 value={otp}
                                                 onChange={(e) => setOtp(e.target.value)}
                                                 placeholder="123"
-                                                className="h-16 text-center text-3xl font-bold tracking-[0.5em] rounded-2xl border-slate-200 focus:border-orange-500 dark:border-slate-800"
+                                                className="!h-16 text-center !text-3xl font-bold tracking-[0.5em]"
                                             />
                                             <div className="flex items-center gap-2 rounded-xl bg-orange-50 p-3 dark:bg-orange-950/20">
                                                 <Zap className="h-4 w-4 text-orange-500" />
@@ -242,10 +235,10 @@ const LoginPage = () => {
 
                                         <Button
                                             type="submit"
-                                            disabled={loading}
-                                            className="w-full h-14 rounded-2xl bg-orange-500 text-lg font-semibold text-white shadow-xl shadow-orange-500/20 hover:bg-orange-600 transition-all"
+                                            loading={loading}
+                                            fullWidth
                                         >
-                                            {loading ? 'Verifying...' : 'Login Now'}
+                                            {loading ? 'Verifying...' : 'Log in'}
                                         </Button>
                                     </motion.form>
                                 )}
@@ -276,7 +269,7 @@ const LoginPage = () => {
                         className="object-cover"
                         priority
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-orange-600/90 via-orange-600/40 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-brand-deep/90 via-brand/40 to-transparent" />
 
                     <div className="absolute bottom-0 left-0 p-12 text-white">
                         <motion.div
@@ -289,21 +282,21 @@ const LoginPage = () => {
                                 {[1, 2, 3, 4, 5].map(i => <Star key={i} className="h-5 w-5 fill-white" />)}
                             </div>
                             <h3 className="text-4xl font-bold leading-tight">
-                                "The smartest way to manage our school's daily operations."
+                                &ldquo;The smartest way to manage our school&apos;s daily operations.&rdquo;
                             </h3>
                             <p className="mt-4 text-lg font-medium text-orange-50">
                                 Empowering students, teachers, and parents with a unified digital experience.
-                                India's most trusted school management platform.
+                                India&apos;s most trusted school management platform.
                             </p>
 
                             <div className="mt-12 grid grid-cols-2 gap-8">
                                 <div className="flex items-center gap-3">
                                     <CheckCircle2 className="h-6 w-6 text-orange-200" />
-                                    <span className="font-semibold">Real-time Updates</span>
+                                    <span className="font-semibold">Real-time updates</span>
                                 </div>
                                 <div className="flex items-center gap-3">
                                     <ShieldCheck className="h-6 w-6 text-orange-200" />
-                                    <span className="font-semibold">Secure Data</span>
+                                    <span className="font-semibold">Secure data</span>
                                 </div>
                             </div>
                         </motion.div>

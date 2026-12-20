@@ -4,20 +4,21 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/app/context/AuthContext';
 import { 
-    Button, 
-    Card, 
-    CardContent, 
-    CardHeader, 
-    CardTitle, 
-    Input, 
-    Label, 
-    Select, 
-    SelectContent, 
-    SelectItem, 
-    SelectTrigger, 
-    SelectValue,
-    Spinner
-} from '@/component/ui/CustomUI';
+    Button,
+    IconButton,
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+    Input,
+    Textarea,
+    Field,
+    Label,
+    Select,
+    Checkbox,
+    IconTile,
+    Spinner,
+    LoadingState, RadioGroup } from '@/component/ui/CustomUI';
 import { Save, X, Calendar, BookOpen, Clock, FileText, Upload, Trash2, CheckCircle2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
@@ -244,145 +245,118 @@ export default function HomeworkForm({ initialData, isEdit = false }) {
         }
     };
 
-    if (fetchingData) return <div className="flex justify-center p-20"><Spinner /></div>;
+    if (fetchingData) return <LoadingState className="p-20" />;
 
     return (
         <form onSubmit={handleSubmit} className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <Card className="border-none shadow-2xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl overflow-hidden rounded-[2rem]">
-                <CardHeader className="bg-gradient-to-r from-primary/10 to-transparent border-b border-slate-100 dark:border-slate-800 p-8">
-                    <CardTitle className="text-2xl font-black text-slate-800 dark:text-white flex items-center gap-3">
-                        <BookOpen className="w-6 h-6 text-primary" />
-                        {isEdit ? 'Edit Homework Assignment' : 'Create New Homework Assignment'}
+            <Card>
+                <CardHeader className="border-b border-line p-5 sm:p-6">
+                    <CardTitle className="text-xl font-bold text-ink flex items-center gap-3">
+                        <IconTile icon={BookOpen} accent="sun" size="sm" />
+                        {isEdit ? 'Edit homework' : 'Create homework'}
                     </CardTitle>
                 </CardHeader>
-                <CardContent className="p-8 space-y-8">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <CardContent className="p-5 sm:p-6 space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {/* 1. Target Class & Subject */}
-                        <div className="space-y-3">
-                            <Label className="text-sm font-bold text-slate-600 dark:text-slate-400 ml-1">Class & Subject Pair</Label>
-                            <Select 
-                                value={selectedPairing} 
+                        <Field label="Class and subject">
+                            <Select
+                                value={selectedPairing}
                                 onValueChange={handlePairingChange}
-                            >
-                                <SelectTrigger className="h-14 rounded-2xl border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 focus:ring-primary/20 transition-all text-slate-800 dark:text-white font-medium">
-                                    <SelectValue placeholder="Select class & subject you teach" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {pairings.map(p => (
-                                        <SelectItem key={`${p.classId}_${p.subjectId}`} value={`${p.classId}_${p.subjectId}`}>
-                                            {p.label}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
+                                placeholder="Select class & subject you teach"
+                                options={pairings.map(p => ({
+                                    value: `${p.classId}_${p.subjectId}`,
+                                    label: p.label,
+                                }))}
+                            />
+                        </Field>
 
                         {/* 2. Due Date */}
-                        <div className="space-y-3">
-                            <Label className="text-sm font-bold text-slate-600 dark:text-slate-400 ml-1">Due Date</Label>
-                            <div className="relative">
-                                <Clock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                                <Input 
-                                    type="date" 
-                                    min={new Date().toISOString().split('T')[0]}
-                                    className="h-14 pl-12 rounded-2xl border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 focus:ring-primary/20 transition-all font-semibold"
-                                    value={formData.dueDate}
-                                    onChange={(e) => setFormData({...formData, dueDate: e.target.value})}
-                                />
-                            </div>
-                        </div>
+                        <Field label="Due date">
+                            <Input
+                                type="date"
+                                min={new Date().toISOString().split('T')[0]}
+                                leftIcon={<Clock />}
+                                value={formData.dueDate}
+                                onChange={(e) => setFormData({...formData, dueDate: e.target.value})}
+                            />
+                        </Field>
                     </div>
 
                     {/* 3. Title */}
-                    <div className="space-y-3">
-                        <Label className="text-sm font-bold text-slate-600 dark:text-slate-400 ml-1">Homework Title</Label>
-                        <Input 
+                    <Field label="Homework title">
+                        <Input
                             placeholder="e.g. Chapter 1: Algebraic Expressions Practice"
-                            className="h-14 px-6 rounded-2xl border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 focus:ring-primary/20 transition-all font-bold text-slate-800 dark:text-white"
                             value={formData.title}
                             onChange={(e) => setFormData({...formData, title: e.target.value})}
                         />
-                    </div>
+                    </Field>
 
                     {/* 4. Instructions */}
-                    <div className="space-y-3">
-                        <Label className="text-sm font-bold text-slate-600 dark:text-slate-400 ml-1">Instructions & Details</Label>
-                        <textarea 
+                    <Field label="Instructions and details">
+                        <Textarea
                             rows={8}
                             placeholder="Provide detailed instructions, questions, or specific reading assignments..."
-                            className="w-full p-6 rounded-[2rem] border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 focus:ring-primary/20 transition-all resize-none outline-none focus:border-primary/50 text-slate-700 dark:text-slate-300 font-medium"
+                            className="resize-none"
                             value={formData.content}
                             onChange={(e) => setFormData({...formData, content: e.target.value})}
                         />
-                    </div>
+                    </Field>
 
                     {/* 4.5 Target Audience */}
                     {formData.classId && classStudents.length > 0 && (
-                        <div className="space-y-4 bg-slate-50/50 dark:bg-slate-900/50 p-6 rounded-[2rem] border border-slate-100 dark:border-slate-800">
-                            <Label className="text-sm font-bold text-slate-600 dark:text-slate-400 ml-1">Assign To</Label>
+                        <div className="space-y-3 bg-surface-alt p-5 rounded-2xl border border-line-strong">
+                            <Label>Assign to</Label>
                             
-                            <div className="flex flex-wrap gap-4 mb-4">
-                                <label className="flex items-center gap-2 cursor-pointer">
-                                    <input 
-                                        type="radio" 
-                                        name="assignType" 
-                                        checked={assignToAll} 
-                                        onChange={() => {
-                                            setAssignToAll(true);
-                                            setTargetStudentIds([]);
-                                        }}
-                                        className="w-4 h-4 text-primary"
-                                    />
-                                    <span className="text-sm font-bold text-slate-700">Entire Class</span>
-                                </label>
-                                <label className="flex items-center gap-2 cursor-pointer">
-                                    <input 
-                                        type="radio" 
-                                        name="assignType" 
-                                        checked={!assignToAll} 
-                                        onChange={() => setAssignToAll(false)}
-                                        className="w-4 h-4 text-primary"
-                                    />
-                                    <span className="text-sm font-bold text-slate-700">Specific Students</span>
-                                </label>
-                            </div>
+                            <RadioGroup
+                                aria-label="Who gets this homework"
+                                value={assignToAll ? 'ALL' : 'SOME'}
+                                onValueChange={(v) => {
+                                    if (v === 'ALL') {
+                                        setAssignToAll(true);
+                                        setTargetStudentIds([]);
+                                    } else {
+                                        setAssignToAll(false);
+                                    }
+                                }}
+                                options={[
+                                    { value: 'ALL', label: 'Entire class' },
+                                    { value: 'SOME', label: 'Specific students' },
+                                ]}
+                            />
 
                             {!assignToAll && (
-                                <div className="space-y-2 mt-4 max-h-60 overflow-y-auto pr-2 custom-scrollbar border border-slate-200 dark:border-slate-700 rounded-xl p-2 bg-white dark:bg-slate-950">
+                                <div className="space-y-1 mt-3 max-h-60 overflow-y-auto pr-2 custom-scrollbar border border-line-strong rounded-xl p-2 bg-white">
                                     {classStudents.map(student => (
-                                        <label key={student.id} className="flex items-center gap-3 p-3 hover:bg-slate-50 dark:hover:bg-slate-900 rounded-lg cursor-pointer border border-transparent hover:border-slate-100 dark:hover:border-slate-800 transition-all">
-                                            <input 
-                                                type="checkbox"
-                                                className="w-5 h-5 rounded text-primary focus:ring-primary/20"
-                                                checked={targetStudentIds.includes(student.id)}
-                                                onChange={(e) => {
-                                                    if (e.target.checked) {
-                                                        setTargetStudentIds([...targetStudentIds, student.id]);
-                                                    } else {
-                                                        setTargetStudentIds(targetStudentIds.filter(id => id !== student.id));
-                                                    }
-                                                }}
-                                            />
-                                            <div className="flex flex-col">
-                                                <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{student.name}</span>
-                                                <span className="text-xs font-semibold text-slate-400">Roll: {student.rollNumber || 'N/A'}</span>
-                                            </div>
-                                        </label>
+                                        <Checkbox
+                                            key={student.id}
+                                            className="flex w-full p-3 hover:bg-surface-alt rounded-lg transition-colors"
+                                            checked={targetStudentIds.includes(student.id)}
+                                            onCheckedChange={(checked) => {
+                                                if (checked) {
+                                                    setTargetStudentIds([...targetStudentIds, student.id]);
+                                                } else {
+                                                    setTargetStudentIds(targetStudentIds.filter(id => id !== student.id));
+                                                }
+                                            }}
+                                            label={student.name}
+                                            description={`Roll: ${student.rollNumber || 'N/A'}`}
+                                        />
                                     ))}
                                     {targetStudentIds.length === 0 && (
-                                        <p className="text-xs text-rose-500 font-bold p-2">Please select at least one student.</p>
+                                        <p className="text-sm text-danger font-medium p-2">Please select at least one student.</p>
                                     )}
                                 </div>
                             )}
                         </div>
                     )}
 
-                    {/* 5. File Uploadation System */}
-                    <div className="space-y-3">
-                        <Label className="text-sm font-bold text-slate-600 dark:text-slate-400 ml-1">Attach Materials & Files (Optional)</Label>
+                    {/* 5. File upload */}
+                    <div className="space-y-1.5">
+                        <Label>Attachments (optional)</Label>
                         <div 
                             onClick={() => fileInputRef.current?.click()}
-                            className="border-2 border-dashed border-slate-200 dark:border-slate-800 hover:border-primary/50 dark:hover:border-primary/50 rounded-[2rem] p-8 text-center cursor-pointer bg-slate-50/30 dark:bg-slate-900/30 hover:bg-primary/5 dark:hover:bg-primary/5 transition-all group"
+                            className="border-2 border-dashed border-line-strong hover:border-brand rounded-2xl p-8 text-center cursor-pointer bg-white hover:bg-brand-soft transition-colors group"
                         >
                             <input 
                                 type="file" 
@@ -392,53 +366,49 @@ export default function HomeworkForm({ initialData, isEdit = false }) {
                                 onChange={handleFileChange} 
                             />
                             <div className="flex flex-col items-center justify-center gap-2">
-                                <div className="p-4 bg-white dark:bg-slate-950 rounded-2xl shadow-md group-hover:scale-110 transition-transform">
-                                    {uploading ? (
-                                        <Spinner className="text-primary w-6 h-6" />
-                                    ) : (
-                                        <Upload className="text-primary w-6 h-6" />
-                                    )}
-                                </div>
-                                <span className="font-black text-slate-700 dark:text-slate-300 mt-2">
+                                {uploading ? (
+                                    <span className="w-12 h-12 flex items-center justify-center">
+                                        <Spinner />
+                                    </span>
+                                ) : (
+                                    <IconTile icon={Upload} accent="sun" size="lg" />
+                                )}
+                                <span className="font-bold text-ink mt-1">
                                     {uploading ? 'Uploading your files...' : 'Drag & drop or click to upload'}
                                 </span>
-                                <span className="text-xs text-slate-400 font-medium">
-                                    Support PDF, DOCX, PNG, JPG (Max 50MB)
+                                <span className="text-xs text-muted-ink">
+                                    Supports PDF, DOCX, PNG, JPG (max 50MB)
                                 </span>
                             </div>
                         </div>
 
                         {/* List of Attachments */}
                         {(attachments.length > 0 || selectedFiles.length > 0) && (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
                                 {/* Server attachments */}
                                 {attachments.map(att => (
                                     <div 
                                         key={att.id} 
-                                        className="flex items-center justify-between p-4 rounded-2xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm"
+                                        className="flex items-center justify-between p-3.5 rounded-xl border border-line-strong bg-white"
                                     >
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <div className="p-2 bg-primary/10 rounded-xl text-primary flex-shrink-0">
-                                                <FileText size={18} />
-                                            </div>
+                                            <IconTile icon={FileText} accent="sun" size="sm" />
                                             <div className="min-w-0">
-                                                <p className="text-xs font-bold text-slate-800 dark:text-white truncate">
+                                                <p className="text-sm font-bold text-ink truncate">
                                                     {att.originalName}
                                                 </p>
-                                                <p className="text-[10px] text-slate-400 font-medium">
+                                                <p className="text-xs text-muted-ink">
                                                     {(att.size / (1024 * 1024)).toFixed(2)} MB
                                                 </p>
                                             </div>
                                         </div>
-                                        <Button 
-                                            type="button" 
-                                            variant="ghost" 
-                                            size="icon" 
+                                        <IconButton
+                                            type="button"
+                                            label="Remove file"
+                                            variant="danger-ghost"
+                                            icon={<Trash2 size={16} />}
                                             onClick={() => handleRemoveAttachment(att.id)}
-                                            className="text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-xl flex-shrink-0"
-                                        >
-                                            <Trash2 size={16} />
-                                        </Button>
+                                        />
                                     </div>
                                 ))}
 
@@ -446,30 +416,28 @@ export default function HomeworkForm({ initialData, isEdit = false }) {
                                 {selectedFiles.map((file, idx) => (
                                     <div 
                                         key={`local-${idx}`} 
-                                        className="flex items-center justify-between p-4 rounded-2xl border border-dashed border-primary/20 bg-primary/5 dark:bg-primary/5 shadow-sm"
+                                        className="flex items-center justify-between p-3.5 rounded-xl border border-dashed border-brand-tint bg-brand-soft"
                                     >
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <div className="p-2 bg-primary/20 rounded-xl text-primary flex-shrink-0">
+                                            <div className="w-9 h-9 bg-white rounded-xl text-brand flex items-center justify-center flex-shrink-0">
                                                 <Upload size={18} />
                                             </div>
                                             <div className="min-w-0">
-                                                <p className="text-xs font-bold text-slate-800 dark:text-white truncate">
+                                                <p className="text-sm font-bold text-ink truncate">
                                                     {file.name}
                                                 </p>
-                                                <p className="text-[10px] text-slate-400 font-medium">
-                                                    {(file.size / (1024 * 1024)).toFixed(2)} MB (Queued)
+                                                <p className="text-xs text-muted-ink">
+                                                    {(file.size / (1024 * 1024)).toFixed(2)} MB (queued)
                                                 </p>
                                             </div>
                                         </div>
-                                        <Button 
-                                            type="button" 
-                                            variant="ghost" 
-                                            size="icon" 
+                                        <IconButton
+                                            type="button"
+                                            label="Remove file"
+                                            variant="danger-ghost"
+                                            icon={<Trash2 size={16} />}
                                             onClick={() => handleRemoveSelectedFile(idx)}
-                                            className="text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-xl flex-shrink-0"
-                                        >
-                                            <Trash2 size={16} />
-                                        </Button>
+                                        />
                                     </div>
                                 ))}
                             </div>
@@ -477,19 +445,20 @@ export default function HomeworkForm({ initialData, isEdit = false }) {
                     </div>
 
                     {/* Actions */}
-                    <div className="flex items-center gap-4 pt-4">
+                    <div className="flex items-center gap-3 pt-2">
                         <Button 
                             type="submit" 
-                            className="flex-1 h-16 rounded-2xl bg-primary hover:bg-primary/90 text-white font-black text-lg shadow-xl shadow-primary/10 transition-all hover:scale-[1.02] active:scale-95"
-                            disabled={loading || uploading}
+                            size="lg"
+                            className="flex-1"
+                            loading={loading || uploading}
+                            leftIcon={<Save className="w-5 h-5" />}
                         >
-                            {loading ? <Spinner className="mr-2" /> : <Save className="w-6 h-6 mr-2" />}
-                            {isEdit ? 'Update Assignment' : 'Assign to Class'}
+                            {isEdit ? 'Update homework' : 'Assign to class'}
                         </Button>
                         <Button 
                             type="button" 
                             variant="outline" 
-                            className="h-16 px-8 rounded-2xl border-slate-200 dark:border-slate-800 text-slate-500 font-bold hover:bg-slate-50 dark:hover:bg-slate-900 transition-all"
+                            size="lg"
                             onClick={() => router.back()}
                         >
                             Cancel

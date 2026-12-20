@@ -12,7 +12,6 @@ import {
     ChevronLeft,
     ChevronRight,
     LayoutDashboard,
-    Search,
     ChevronFirst,
     ChevronLast,
     UserCircle2,
@@ -26,11 +25,11 @@ import {
     CardContent,
     CardDescription,
     CardHeader,
-    CardTitle,
-    Badge
+    CardTitle
 } from "@/component/ui/CustomUI"
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/component/ui/Table/BaseTable';
 import { motion, AnimatePresence } from 'framer-motion';
+import { DishuEmpty } from '@/components/Dishu';
 
 const StudentAttendanceView = ({ report: incomingReport = [], stats: backendStats, loading }) => {
     const [currentMonth, setCurrentMonth] = useState(new Date());
@@ -111,74 +110,87 @@ const StudentAttendanceView = ({ report: incomingReport = [], stats: backendStat
         setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + offset, 1));
     };
 
+    const statusPill = (status) => (
+        status === 'PRESENT' ? 'bg-mint-soft text-mint' :
+        status === 'ABSENT' ? 'bg-berry-soft text-berry-text' :
+        'bg-sun-soft text-sun'
+    );
+    const statusDot = (status) => (
+        status === 'PRESENT' ? 'bg-mint' :
+        status === 'ABSENT' ? 'bg-berry' :
+        'bg-sun'
+    );
+    const formatStatus = (status) => {
+        const str = String(status || '').replace(/_/g, ' ').toLowerCase();
+        return str.charAt(0).toUpperCase() + str.slice(1);
+    };
+
     return (
-        <div className="space-y-6 sm:space-y-8 max-w-full mx-auto pb-10 px-4 sm:px-6 font-jakarta">
+        <div className="space-y-6 sm:space-y-8 max-w-full mx-auto pb-10 px-4 sm:px-6">
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-md bg-primary/5 flex items-center justify-center text-primary border border-primary/10 shrink-0">
-                        <LayoutDashboard size={20} />
+                    <div className="w-11 h-11 rounded-xl bg-berry-soft flex items-center justify-center text-berry shrink-0">
+                        <LayoutDashboard size={22} />
                     </div>
                     <div>
-                        <h1 className="text-xl font-black text-slate-900 tracking-tight uppercase">Attendance Summary</h1>
-                        <p className="text-lg font-semibold text-slate-500 tracking-tight mt-0.5 font-caveat">Real-time engagement metrics</p>
+                        <h1 className="text-2xl sm:text-3xl font-bold text-ink">Attendance summary</h1>
+                        <p className="text-sm text-muted-ink mt-0.5">Your attendance at a glance</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
-                    <Button variant="outline" className="h-10 rounded-md px-4 text-[10px] font-black border-slate-200 flex items-center gap-2 hover:bg-slate-50">
-                        <Download size={14} className="opacity-50" /> Export PDF
+                    <Button variant="outline">
+                        <Download size={16} /> Export PDF
                     </Button>
                 </div>
             </div>
 
-            {/* Standardized Metrics Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 to-slate-950 p-8 shadow-2xl group border border-white/5">
-                    <div className="relative z-10">
-                        <p className="text-[10px] font-black text-primary/70 uppercase tracking-[0.2em] mb-2 flex items-center gap-2">
-                            <Zap size={12} />
-                            Overall Percentage
+            {/* Metrics Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="relative overflow-hidden rounded-2xl bg-brand p-6">
+                    <div className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-white/10" />
+                    <div className="pointer-events-none absolute right-16 -bottom-16 h-32 w-32 rounded-full bg-brand-deep/30" />
+                    <div className="relative">
+                        <p className="text-sm font-medium text-white/85 mb-2 flex items-center gap-2">
+                            <Zap size={14} />
+                            Overall attendance
                         </p>
-                        <h2 className="text-5xl font-black text-primary tracking-tighter drop-shadow-sm">
-                            {stats.percentage}<span className="text-2xl ml-1 opacity-50">%</span>
+                        <h2 className="text-5xl font-bold text-white">
+                            {stats.percentage}<span className="text-2xl ml-1 text-white/70">%</span>
                         </h2>
                         
-                        <div className="mt-6 space-y-2">
+                        <div className="mt-5 space-y-2">
                             <div className="flex justify-between items-end">
-                                <span className="text-[10px] font-bold text-slate-400 uppercase">Target: 75%</span>
-                                <span className="text-[10px] font-black text-white">{stats.percentage}%</span>
+                                <span className="text-xs font-medium text-white/80">Target: 75%</span>
+                                <span className="text-xs font-bold text-white">{stats.percentage}%</span>
                             </div>
-                            <div className="w-full bg-white/5 h-2 rounded-full overflow-hidden border border-white/5">
+                            <div className="w-full bg-white/20 h-2 rounded-full overflow-hidden">
                                 <motion.div
                                     initial={{ width: 0 }}
                                     animate={{ width: `${stats.percentage}%` }}
-                                    className="bg-primary h-full shadow-[0_0_20px_rgba(249,115,22,0.4)]"
+                                    className="bg-white h-full rounded-full"
                                     transition={{ duration: 1.5, ease: "circOut" }}
                                 />
                             </div>
                         </div>
                     </div>
-                    
-                    {/* Decorative elements */}
-                    <div className="absolute -top-24 -right-24 w-48 h-48 bg-primary/20 rounded-full blur-[80px] group-hover:bg-primary/30 transition-all duration-1000"></div>
-                    <div className="absolute -bottom-12 -left-12 w-32 h-32 bg-blue-500/10 rounded-full blur-[60px]"></div>
                 </div>
 
                 {[
-                    { label: 'Present', value: stats.present, icon: CheckCircle2, color: 'text-emerald-500', bg: 'bg-emerald-50/50', border: 'border-emerald-100', glow: 'shadow-emerald-500/10' },
-                    { label: 'Absent', value: stats.absent, icon: XCircle, color: 'text-rose-500', bg: 'bg-rose-50/50', border: 'border-rose-100', glow: 'shadow-rose-500/10' },
-                    { label: 'Late', value: stats.late, icon: Clock, color: 'text-amber-500', bg: 'bg-amber-50/50', border: 'border-amber-100', glow: 'shadow-amber-500/10' }
+                    { label: 'Present', value: stats.present, icon: CheckCircle2, color: 'text-mint', bg: 'bg-mint-soft' },
+                    { label: 'Absent', value: stats.absent, icon: XCircle, color: 'text-berry', bg: 'bg-berry-soft' },
+                    { label: 'Late', value: stats.late, icon: Clock, color: 'text-sun', bg: 'bg-sun-soft' }
                 ].map((stat, idx) => (
-                    <Card key={idx} className={`border-slate-200/60 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden bg-white/80 backdrop-blur-sm`}>
-                        <CardContent className="p-7 flex items-center gap-5">
-                            <div className={`h-14 w-14 rounded-2xl ${stat.bg} ${stat.color} flex items-center justify-center border ${stat.border} shrink-0 shadow-lg ${stat.glow} transition-transform group-hover:scale-110`}>
-                                <stat.icon size={28} />
+                    <Card key={idx}>
+                        <CardContent className="p-5 flex items-center gap-4">
+                            <div className={`h-12 w-12 rounded-xl ${stat.bg} ${stat.color} flex items-center justify-center shrink-0`}>
+                                <stat.icon size={24} />
                             </div>
                             <div className="overflow-hidden">
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">{stat.label}</p>
-                                <h2 className="text-2xl font-black text-slate-900 leading-none flex items-baseline gap-1">
+                                <p className="text-sm font-medium text-muted-ink mb-1">{stat.label}</p>
+                                <h2 className="text-3xl font-bold text-ink leading-none flex items-baseline gap-1.5">
                                     {stat.value}
-                                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-tight">Days</span>
+                                    <span className="text-xs text-muted-ink font-medium">days</span>
                                 </h2>
                             </div>
                         </CardContent>
@@ -189,52 +201,52 @@ const StudentAttendanceView = ({ report: incomingReport = [], stats: backendStat
             {/* Attendance Visualization */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Monthly Calendar */}
-                <Card className="lg:col-span-1 border-slate-200 shadow-sm">
-                    <CardHeader className="p-5 border-b border-slate-100 bg-white">
+                <Card className="lg:col-span-1">
+                    <CardHeader className="p-5 border-b border-line">
                         <div className="flex items-center justify-between">
                             <div>
-                                <CardTitle className="text-sm font-black text-slate-900">Monthly Calendar</CardTitle>
-                                <CardDescription className="text-base font-semibold text-slate-400 font-caveat">Day-wise status</CardDescription>
+                                <CardTitle>Monthly calendar</CardTitle>
+                                <CardDescription>Day-wise status</CardDescription>
                             </div>
                             <div className="flex items-center gap-1">
-                                <Button variant="ghost" size="icon" onClick={() => changeMonth(-1)} className="h-8 w-8 rounded-md"><ChevronLeft size={16} /></Button>
-                                <span className="text-[10px] font-black uppercase tracking-wider text-slate-700 w-24 text-center">
+                                <Button variant="ghost" size="icon" onClick={() => changeMonth(-1)} className="h-8 w-8 rounded-lg"><ChevronLeft size={16} /></Button>
+                                <span className="text-sm font-bold text-ink w-24 text-center">
                                     {currentMonth.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
                                 </span>
-                                <Button variant="ghost" size="icon" onClick={() => changeMonth(1)} className="h-8 w-8 rounded-md"><ChevronRight size={16} /></Button>
+                                <Button variant="ghost" size="icon" onClick={() => changeMonth(1)} className="h-8 w-8 rounded-lg"><ChevronRight size={16} /></Button>
                             </div>
                         </div>
                     </CardHeader>
                     <CardContent className="p-5">
                         <div className="grid grid-cols-7 gap-2 text-center mb-2">
                             {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
-                                <span key={i} className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{d}</span>
+                                <span key={i} className="text-xs font-bold text-faint">{d}</span>
                             ))}
                         </div>
                         <div className="grid grid-cols-7 gap-2">
                             {calendarDays.map((day, idx) => (
                                 <div
                                     key={idx}
-                                    className={`aspect-square rounded-md flex items-center justify-center text-[10px] font-black transition-all border ${day.type === 'empty' ? 'bg-transparent border-transparent' :
-                                        day.status === 'PRESENT' ? 'bg-emerald-500 text-white border-emerald-600 shadow-sm shadow-emerald-200' :
-                                            day.status === 'ABSENT' ? 'bg-rose-500 text-white border-rose-600 shadow-sm shadow-rose-200' :
-                                                day.status === 'LATE' ? 'bg-amber-500 text-white border-amber-600 shadow-sm shadow-amber-200' :
-                                                    'bg-slate-50 text-slate-400 border-slate-100'
+                                    className={`aspect-square rounded-lg flex items-center justify-center text-xs font-bold transition-colors border ${day.type === 'empty' ? 'bg-transparent border-transparent' :
+                                        day.status === 'PRESENT' ? 'bg-mint-soft text-mint border-mint/20' :
+                                            day.status === 'ABSENT' ? 'bg-berry-soft text-berry-text' :
+                                                day.status === 'LATE' ? 'bg-sun-soft text-sun border-sun/20' :
+                                                    'bg-surface-alt text-faint border-line'
                                         }`}
                                 >
                                     {day.day}
                                 </div>
                             ))}
                         </div>
-                        <div className="mt-6 flex flex-wrap gap-4 pt-4 border-t border-slate-100">
+                        <div className="mt-5 flex flex-wrap gap-4 pt-4 border-t border-line">
                             {[
-                                { label: 'Present', color: 'bg-emerald-500' },
-                                { label: 'Absent', color: 'bg-rose-500' },
-                                { label: 'Late', color: 'bg-amber-500' }
+                                { label: 'Present', color: 'bg-mint' },
+                                { label: 'Absent', color: 'bg-berry' },
+                                { label: 'Late', color: 'bg-sun' }
                             ].map(legend => (
                                 <div key={legend.label} className="flex items-center gap-1.5">
                                     <div className={`w-2.5 h-2.5 rounded-full ${legend.color}`}></div>
-                                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-tight">{legend.label}</span>
+                                    <span className="text-xs font-medium text-muted-ink">{legend.label}</span>
                                 </div>
                             ))}
                         </div>
@@ -242,78 +254,64 @@ const StudentAttendanceView = ({ report: incomingReport = [], stats: backendStat
                 </Card>
 
                 {/* History Table with Pagination */}
-                <Card className="lg:col-span-2 border-slate-200 shadow-sm overflow-hidden flex flex-col">
-                    <CardHeader className="p-5 border-b border-slate-100 bg-slate-50/30">
+                <Card className="lg:col-span-2 flex flex-col">
+                    <CardHeader className="p-5 border-b border-line">
                         <div className="flex items-center justify-between">
                             <div>
-                                <CardTitle className="text-sm font-black text-slate-900">Detailed Logs</CardTitle>
-                                <CardDescription className="text-base font-semibold text-slate-400 font-caveat">Recent history sessions</CardDescription>
+                                <CardTitle>Attendance log</CardTitle>
+                                <CardDescription>Recent sessions</CardDescription>
                             </div>
-                            <Badge className="bg-primary/10 text-primary border-primary/20 text-[9px] font-black uppercase tracking-wider">Historical Data</Badge>
                         </div>
                     </CardHeader>
                     <CardContent className="p-0 flex-1">
-                        <div className="w-full overflow-x-auto scrollbar-thin scrollbar-thumb-slate-200 min-h-[400px]">
+                        <div className="w-full overflow-x-auto min-h-[400px]">
                             <Table className="w-full border-separate border-spacing-0">
                                 <TableHeader>
-                                    <TableRow className="bg-white">
-                                        <TableHead className="px-5 py-4 text-[10px] font-black text-slate-500 uppercase tracking-wider border-b border-slate-100">Date</TableHead>
-                                        <TableHead className="px-5 py-4 text-[10px] font-black text-slate-500 uppercase tracking-wider border-b border-slate-100">Subject / Class</TableHead>
-                                        <TableHead className="px-5 py-4 text-[10px] font-black text-slate-500 uppercase tracking-wider border-b border-slate-100 text-right">Status</TableHead>
+                                    <TableRow className="bg-surface-alt">
+                                        <TableHead className="px-5 py-3 text-xs font-bold text-muted-ink border-b border-line">Date</TableHead>
+                                        <TableHead className="px-5 py-3 text-xs font-bold text-muted-ink border-b border-line">Subject / class</TableHead>
+                                        <TableHead className="px-5 py-3 text-xs font-bold text-muted-ink border-b border-line text-right">Status</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
                                     {paginatedReport.map((record, idx) => (
-                                        <TableRow key={idx} className="hover:bg-slate-50/80 transition-all duration-300 border-b border-slate-50 last:border-0 group">
-                                            <TableCell className="px-6 py-5">
-                                                <div className="flex items-center gap-4">
-                                                    <div className="h-10 w-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 group-hover:bg-primary/10 group-hover:text-primary transition-colors duration-300">
+                                        <TableRow key={idx} className="hover:bg-surface-alt transition-colors group">
+                                            <TableCell className="px-5 py-4 border-b border-line">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="h-10 w-10 rounded-xl bg-surface-alt flex items-center justify-center text-muted-ink group-hover:bg-berry-soft group-hover:text-brand transition-colors">
                                                         <Calendar size={18} />
                                                     </div>
                                                     <div className="flex flex-col">
-                                                        <span className="text-[13px] font-black text-slate-900 tracking-tight leading-none mb-1">
+                                                        <span className="text-sm font-bold text-ink leading-none mb-1">
                                                             {new Date(record.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                                                         </span>
-                                                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{new Date(record.date).toLocaleDateString('en-US', { weekday: 'short' })}</span>
+                                                        <span className="text-xs text-muted-ink">{new Date(record.date).toLocaleDateString('en-US', { weekday: 'short' })}</span>
                                                     </div>
                                                 </div>
                                             </TableCell>
-                                            <TableCell className="px-6 py-5">
+                                            <TableCell className="px-5 py-4 border-b border-line">
                                                 <div className="flex flex-col">
-                                                    <span className="text-[12px] font-black text-slate-900 uppercase tracking-tight leading-none mb-1">
+                                                    <span className="text-sm font-bold text-ink leading-none mb-1">
                                                         {record.subject || "General"}
                                                     </span>
-                                                    <span className="text-[13px] font-semibold text-slate-400 font-caveat">{record.class || "Unified Node"}</span>
+                                                    <span className="text-xs text-muted-ink">{record.class || "Unified Node"}</span>
                                                 </div>
                                             </TableCell>
-                                            <TableCell className="px-6 py-5 text-right">
-                                                <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-[0.1em] shadow-sm transition-all duration-300 ${
-                                                    record.status === 'PRESENT' ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20' :
-                                                    record.status === 'ABSENT' ? 'bg-rose-500/10 text-rose-600 border border-rose-500/20' :
-                                                    'bg-amber-500/10 text-amber-600 border border-amber-500/20'
-                                                }`}>
-                                                    <div className={`h-1.5 w-1.5 rounded-full ${
-                                                        record.status === 'PRESENT' ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]' :
-                                                        record.status === 'ABSENT' ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.6)]' :
-                                                        'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.6)]'
-                                                    }`}></div>
-                                                    {record.status}
-                                                </div>
+                                            <TableCell className="px-5 py-4 border-b border-line text-right">
+                                                <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${statusPill(record.status)}`}>
+                                                    <span className={`h-1.5 w-1.5 rounded-full ${statusDot(record.status)}`}></span>
+                                                    {formatStatus(record.status)}
+                                                </span>
                                             </TableCell>
                                         </TableRow>
                                     ))}
                                     {safeReport.length === 0 && !loading && (
                                         <TableRow>
-                                            <TableCell colSpan={3} className="h-64 text-center">
-                                                <div className="flex flex-col items-center justify-center space-y-3">
-                                                    <div className="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center text-slate-200 border border-slate-100 shrink-0">
-                                                        <Search size={24} />
-                                                    </div>
-                                                    <div>
-                                                        <p className="text-[11px] font-black text-slate-900 uppercase">Registry Exhausted</p>
-                                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">No records found for this student</p>
-                                                    </div>
-                                                </div>
+                                            <TableCell colSpan={3} className="text-center">
+                                                <DishuEmpty
+                                                    title="No attendance yet"
+                                                    message="Your attendance records will show up here once classes are marked."
+                                                />
                                             </TableCell>
                                         </TableRow>
                                     )}
@@ -323,9 +321,9 @@ const StudentAttendanceView = ({ report: incomingReport = [], stats: backendStat
 
                         {/* Pagination Bar */}
                         {totalPages > 1 && (
-                            <div className="p-4 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between gap-4">
-                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                                    Showing <span className="text-slate-900 font-black">{(currentPage - 1) * itemsPerPage + 1}-{Math.min(currentPage * itemsPerPage, safeReport.length)}</span> of {safeReport.length}
+                            <div className="p-4 border-t border-line flex items-center justify-between gap-4">
+                                <p className="text-sm text-muted-ink">
+                                    Showing <span className="text-ink font-bold">{(currentPage - 1) * itemsPerPage + 1}-{Math.min(currentPage * itemsPerPage, safeReport.length)}</span> of {safeReport.length}
                                 </p>
                                 <div className="flex items-center gap-1">
                                     <Button
@@ -333,20 +331,20 @@ const StudentAttendanceView = ({ report: incomingReport = [], stats: backendStat
                                         size="icon"
                                         onClick={() => setCurrentPage(1)}
                                         disabled={currentPage === 1}
-                                        className="h-8 w-8 rounded-md border-slate-200 disabled:opacity-30"
+                                        className="h-9 w-9"
                                     >
-                                        <ChevronFirst size={14} />
+                                        <ChevronFirst size={16} />
                                     </Button>
                                     <Button
                                         variant="outline"
                                         size="icon"
                                         onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                                         disabled={currentPage === 1}
-                                        className="h-8 w-8 rounded-md border-slate-200 disabled:opacity-30"
+                                        className="h-9 w-9"
                                     >
-                                        <ChevronLeft size={14} />
+                                        <ChevronLeft size={16} />
                                     </Button>
-                                    <div className="h-8 px-3 rounded-md bg-white border border-slate-200 flex items-center justify-center text-[10px] font-black text-slate-900 mx-1">
+                                    <div className="h-9 px-3 rounded-xl bg-white border border-line-strong flex items-center justify-center text-sm font-bold text-ink mx-1">
                                         {currentPage} / {totalPages}
                                     </div>
                                     <Button
@@ -354,18 +352,18 @@ const StudentAttendanceView = ({ report: incomingReport = [], stats: backendStat
                                         size="icon"
                                         onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                                         disabled={currentPage === totalPages}
-                                        className="h-8 w-8 rounded-md border-slate-200 disabled:opacity-30"
+                                        className="h-9 w-9"
                                     >
-                                        <ChevronRight size={14} />
+                                        <ChevronRight size={16} />
                                     </Button>
                                     <Button
                                         variant="outline"
                                         size="icon"
                                         onClick={() => setCurrentPage(totalPages)}
                                         disabled={currentPage === totalPages}
-                                        className="h-8 w-8 rounded-md border-slate-200 disabled:opacity-30"
+                                        className="h-9 w-9"
                                     >
-                                        <ChevronLast size={14} />
+                                        <ChevronLast size={16} />
                                     </Button>
                                 </div>
                             </div>

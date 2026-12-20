@@ -1,9 +1,19 @@
+'use client';
 import React from 'react';
-import { Search, X, Download, Plus, ChevronDown, Layout, Grid } from 'lucide-react';
-import { Input, Select, Button } from '../CustomUI';
+import { X, Download, Plus, LayoutList, LayoutGrid } from 'lucide-react';
+import { SearchInput } from '../Input/Input';
+import { Select } from '../Select/Select';
+import { Button, IconButton } from '../Button/Button';
 
+/**
+ * Toolbar for a list page: search, filter dropdowns, clear, export / add / view toggle.
+ * Every control is a design-system component; pages only pass data.
+ *
+ * filters: [{ key, name, options: [{ label, value }] }]. An "All <name>" option (value '')
+ * is added to each filter, so activeFilters[key] === '' (or undefined) means "no filter".
+ */
 const TableControls = ({
-  searchTerm,
+  searchTerm = '',
   setSearchTerm,
   searchPlaceholder = 'Search...',
   filters = [],
@@ -19,84 +29,74 @@ const TableControls = ({
   showAdd = true,
   viewMode,
   setViewMode,
-  customActions = null
+  customActions = null,
 }) => {
+  const isActive = (v) => v !== undefined && v !== null && v !== '' && v !== 'all';
+  const hasActive = !!searchTerm || Object.values(activeFilters).some(isActive);
+
   return (
-    <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-8">
+    <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 mb-6">
       <div className="flex flex-wrap items-center gap-3">
-        {showSearch && (
-          <div className="relative w-full md:w-72 group">
-            <Input 
-              icon={Search}
-              placeholder={searchPlaceholder} 
-              className="bg-white dark:bg-slate-900 border-slate-200 focus:ring-primary/10 focus:border-primary/30 transition-all w-full rounded-sm h-10" 
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </div>
+        {showSearch && setSearchTerm && (
+          <SearchInput
+            value={searchTerm}
+            onValueChange={setSearchTerm}
+            placeholder={searchPlaceholder}
+            className="w-full md:w-72"
+          />
         )}
 
-        {showFilters && filters.map(filter => (
-          <div key={filter.key} className="relative flex-1 min-w-[140px] md:flex-none">
-            <Select 
-              value={activeFilters[filter.key] || 'all'}
-              onChange={(val) => onFilterChange(filter.key, val)}
+        {showFilters &&
+          filters.map((filter) => (
+            <Select
+              key={filter.key}
+              size="sm"
+              aria-label={filter.name}
+              className="!w-full sm:!w-auto sm:min-w-[170px]"
+              value={isActive(activeFilters[filter.key]) ? activeFilters[filter.key] : ''}
+              onValueChange={(val) => onFilterChange?.(filter.key, val)}
               placeholder={`All ${filter.name}`}
-              options={filter.options}
-              className="w-full md:w-auto md:min-w-[150px] rounded-sm h-10"
+              options={[{ value: '', label: `All ${filter.name}` }, ...(filter.options || [])]}
             />
-          </div>
-        ))}
+          ))}
 
-        {(searchTerm || Object.keys(activeFilters).some(k => activeFilters[k] && activeFilters[k] !== 'all')) && (
-          <Button 
-            variant="ghost"
-            onClick={onResetFilters}
-            className="text-[10px] font-bold text-slate-500 hover:text-red-500 transition-all px-4 h-10 rounded-sm flex items-center gap-2"
-          >
-            <X className="h-3.5 w-3.5" />
+        {hasActive && onResetFilters && (
+          <Button variant="ghost" size="sm" className="h-11" leftIcon={<X />} onClick={onResetFilters}>
             Clear
           </Button>
         )}
       </div>
 
-      <div className="flex items-center gap-4 w-full sm:w-auto">
-        {showExport && (
-          <Button 
-            variant="secondary" 
-            onClick={onExport} 
-            className="flex-1 sm:flex-none h-10 whitespace-nowrap rounded-sm"
-          >
-            <Download className="h-3 w-3 mr-2 text-primary" />
+      <div className="flex items-center gap-3 w-full sm:w-auto">
+        {showExport && onExport && (
+          <Button variant="outline" size="sm" className="h-11 flex-1 sm:flex-none" leftIcon={<Download />} onClick={onExport}>
             Export
           </Button>
         )}
 
         {setViewMode && (
-          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-sm border border-slate-200">
-            <button
+          <div className="flex items-center gap-1 p-1 rounded-full bg-white border border-line" role="group" aria-label="View">
+            <IconButton
+              label="Table view"
+              size="sm"
+              variant="ghost"
+              active={viewMode === 'table'}
+              icon={<LayoutList />}
               onClick={() => setViewMode('table')}
-              className={`p-1.5 rounded-sm transition-all ${viewMode === 'table' ? 'bg-white dark:bg-slate-800 text-primary shadow-sm' : 'text-slate-500 hover:text-slate-850'}`}
-              title="Table view"
-            >
-              <Layout size={16} />
-            </button>
-            <button
+            />
+            <IconButton
+              label="Card view"
+              size="sm"
+              variant="ghost"
+              active={viewMode === 'card'}
+              icon={<LayoutGrid />}
               onClick={() => setViewMode('card')}
-              className={`p-1.5 rounded-sm transition-all ${viewMode === 'card' ? 'bg-white dark:bg-slate-800 text-primary shadow-sm' : 'text-slate-500 hover:text-slate-850'}`}
-              title="Card view"
-            >
-              <Grid size={16} />
-            </button>
+            />
           </div>
         )}
 
-        {showAdd && (
-          <Button 
-            onClick={onAdd} 
-            className="flex-1 sm:flex-none h-10 rounded-sm"
-          >
-            <Plus className="h-3 w-3 mr-2" />
+        {showAdd && onAdd && (
+          <Button size="sm" className="h-11 flex-1 sm:flex-none" leftIcon={<Plus />} onClick={onAdd}>
             {addLabel}
           </Button>
         )}

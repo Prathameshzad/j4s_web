@@ -19,7 +19,7 @@ export default function AddLeavePage() {
                         </BreadcrumbItem>
                         <BreadcrumbSeparator />
                         <BreadcrumbItem>
-                            <BreadcrumbPage>Apply for Leave</BreadcrumbPage>
+                            <BreadcrumbPage>Apply for leave</BreadcrumbPage>
                         </BreadcrumbItem>
                     </BreadcrumbList>
                 </Breadcrumb>

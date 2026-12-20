@@ -42,7 +42,7 @@ export default function AddHomeworkPage() {
     };
 
     return (
-        <div className="p-4 md:p-8 max-w-5xl mx-auto space-y-8 animate-in fade-in duration-700">
+        <div className="p-4 md:p-8 max-w-5xl mx-auto space-y-8">
             <div className="flex flex-col gap-2">
                 <Breadcrumb>
                     <BreadcrumbList>
@@ -55,20 +55,20 @@ export default function AddHomeworkPage() {
                         </BreadcrumbItem>
                         <BreadcrumbSeparator />
                         <BreadcrumbItem>
-                            <BreadcrumbPage>{homeworkId ? 'Edit Assignment' : 'New Assignment'}</BreadcrumbPage>
+                            <BreadcrumbPage>{homeworkId ? 'Edit assignment' : 'New assignment'}</BreadcrumbPage>
                         </BreadcrumbItem>
                     </BreadcrumbList>
                 </Breadcrumb>
                 
                 <div className="flex items-center gap-4 mt-2">
-                    <div className="p-4 bg-primary/10 rounded-3xl">
-                        <BookOpen className="w-8 h-8 text-primary" />
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sun-soft">
+                        <BookOpen className="h-[22px] w-[22px] text-brand" />
                     </div>
                     <div>
-                        <h1 className="text-3xl font-black text-slate-800 tracking-tight">
-                            {homeworkId ? 'Edit Assignment' : 'Create Assignment'}
+                        <h1 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+                            {homeworkId ? 'Edit assignment' : 'Create assignment'}
                         </h1>
-                        <p className="text-slate-500 font-medium">Assign tasks and study material to your students.</p>
+                        <p className="mt-0.5 text-sm text-muted-ink">Assign tasks and study material to your students.</p>
                     </div>
                 </div>
             </div>

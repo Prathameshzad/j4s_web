@@ -1,26 +1,38 @@
 import React from 'react';
 import '../ui.css';
+import { ACCENT, statusAccent } from '@/lib/theme';
+
+// Semantic variants → mobile accents (REJECTED/ABSENT are berry on mobile, not red).
+const VARIANT_ACCENT = {
+  success: 'mint', error: 'berry', danger: 'berry', warning: 'sun', info: 'sky', primary: 'orange',
+  orange: 'orange', sky: 'sky', mint: 'mint', berry: 'berry', sun: 'sun', grape: 'grape',
+};
 
 /**
+ * Mirrors mobile Badge (Bits.tsx): pill, soft accent background, accent text, 12px medium.
+ * Pass `status` (e.g. "APPROVED") to colour it exactly like mobile `statusAccent`.
  * @param {Object} props
  * @param {React.ReactNode} [props.children]
- * @param {'success' | 'error' | 'warning' | 'info' | 'neutral' | 'primary' | 'outline'} [props.variant]
+ * @param {'success' | 'error' | 'danger' | 'warning' | 'info' | 'neutral' | 'primary' | 'outline' | 'orange' | 'sky' | 'mint' | 'berry' | 'sun' | 'grape'} [props.variant]
+ * @param {string} [props.status]
+ * @param {boolean} [props.solid]
+ * @param {boolean} [props.dot]
+ * @param {React.ComponentType<any>} [props.icon]  lucide icon component shown before the text
  * @param {string} [props.className]
+ * @param {string} [props.title]
  */
-export const Badge = ({ children, variant = 'primary', className = '' }) => {
-  const variants = {
-    success: "bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800",
-    error: "bg-rose-50 text-rose-600 border-rose-100 dark:bg-rose-900/20 dark:text-rose-400 dark:border-rose-800",
-    warning: "bg-amber-50 text-amber-600 border-amber-100 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800",
-    info: "bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800",
-    neutral: "bg-slate-50 text-slate-600 border-slate-100 dark:bg-slate-900/20 dark:text-slate-400 dark:border-slate-800",
-    primary: "bg-primary/5 text-primary border-primary/20 dark:bg-primary/10 dark:border-primary/20",
-    outline: "bg-transparent text-slate-500 border-slate-200 dark:border-slate-800 dark:text-slate-400"
-  };
-
-  const variantClass = variants[variant] || variants.primary;
+export const Badge = ({ children, variant = 'primary', status, solid = false, dot = false, icon: Icon, className = '', ...props }) => {
+  let colour;
+  if (!status && variant === 'neutral') colour = 'bg-surface-alt text-ink-soft';
+  else if (!status && variant === 'outline') colour = 'bg-white text-ink-soft border border-line-strong';
+  else {
+    const a = ACCENT[status ? statusAccent(status) : (VARIANT_ACCENT[variant] || 'orange')];
+    colour = solid ? `${a.bg} text-white` : `${a.soft} ${a.text}`;
+  }
   return (
-    <span className={`inline-flex items-center px-2.5 py-1 rounded-md font-bold uppercase tracking-wider text-[10px] border ${variantClass} ${className}`}>
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-medium text-xs leading-4 whitespace-nowrap ${colour} ${className}`} {...props}>
+      {dot && <span className="h-[7px] w-[7px] rounded-full bg-current opacity-80" />}
+      {Icon && <Icon size={13} strokeWidth={2.2} aria-hidden="true" />}
       {children}
     </span>
   );

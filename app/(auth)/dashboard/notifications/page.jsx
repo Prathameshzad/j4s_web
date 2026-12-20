@@ -3,7 +3,8 @@
 import React, { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useNotifications } from '@/context/NotificationContext';
-import { Card, CardContent, Button } from '@/component/ui/CustomUI';
+import { Card, Button } from '@/component/ui/CustomUI';
+import { DishuEmpty } from '@/components/Dishu';
 import { Bell, MessageSquare, FileText, Calendar, CheckCircle, Info, Clock, ChevronRight } from 'lucide-react';
 import { formatDistanceToNow, subDays, isAfter } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -14,12 +15,12 @@ export default function NotificationsPage() {
 
     const getIcon = (type) => {
         switch (type) {
-            case 'CHAT': return <MessageSquare className="h-5 w-5 text-blue-500" />;
-            case 'HOMEWORK': return <FileText className="h-5 w-5 text-orange-500" />;
-            case 'LEAVE': return <Calendar className="h-5 w-5 text-purple-500" />;
-            case 'NOTICE': return <Bell className="h-5 w-5 text-primary" />;
-            case 'ATTENDANCE': return <CheckCircle className="h-5 w-5 text-emerald-500" />;
-            default: return <Info className="h-5 w-5 text-slate-400" />;
+            case 'CHAT': return <MessageSquare className="h-5 w-5 text-sky" />;
+            case 'HOMEWORK': return <FileText className="h-5 w-5 text-brand" />;
+            case 'LEAVE': return <Calendar className="h-5 w-5 text-grape" />;
+            case 'NOTICE': return <Bell className="h-5 w-5 text-sun" />;
+            case 'ATTENDANCE': return <CheckCircle className="h-5 w-5 text-mint" />;
+            default: return <Info className="h-5 w-5 text-faint" />;
         }
     };
 
@@ -61,15 +62,15 @@ export default function NotificationsPage() {
     return (
         <div className="space-y-8 max-w-5xl mx-auto pb-20 px-4">
             {/* Header Section */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 border-b border-slate-100">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-line">
                 <div className="space-y-2">
                     <div className="flex items-center gap-3">
-                        <div className="p-3 bg-primary/10 rounded-2xl text-primary">
-                            <Bell size={24} />
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+                            <Bell size={22} />
                         </div>
-                        <h1 className="text-3xl font-black text-slate-900 tracking-tight">Notification History</h1>
+                        <h1 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">Notification history</h1>
                     </div>
-                    <p className="text-slate-500 font-medium text-sm">
+                    <p className="text-sm text-muted-ink">
                         Showing notifications from the last 30 days.
                     </p>
                 </div>
@@ -77,7 +78,7 @@ export default function NotificationsPage() {
                 {unreadCount > 0 && (
                     <Button
                         onClick={markAllAsRead}
-                        className="h-11 rounded-xl px-6 font-bold text-sm bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary border-none shadow-none flex items-center justify-center gap-2"
+                        variant="soft"
                     >
                         <CheckCircle className="w-5 h-5" />
                         Mark all as read
@@ -94,16 +95,11 @@ export default function NotificationsPage() {
                             animate={{ opacity: 1 }}
                             className="col-span-full"
                         >
-                            <Card className="border-2 border-dashed border-slate-200 bg-slate-50/50 rounded-3xl overflow-hidden">
-                                <CardContent className="flex flex-col items-center justify-center py-20 px-6 text-center">
-                                    <div className="w-20 h-20 bg-white rounded-3xl flex items-center justify-center text-slate-300 shadow-sm mb-6">
-                                        <Bell size={40} className="opacity-20" />
-                                    </div>
-                                    <h3 className="text-xl font-bold text-slate-900 mb-2">No recent notifications</h3>
-                                    <p className="text-slate-500 text-sm max-w-xs mx-auto">
-                                        You are all caught up! Check back later for new updates.
-                                    </p>
-                                </CardContent>
+                            <Card>
+                                <DishuEmpty
+                                    title="No recent notifications"
+                                    message="You're all caught up! New updates will show up here."
+                                />
                             </Card>
                         </motion.div>
                     ) : (
@@ -118,33 +114,33 @@ export default function NotificationsPage() {
                             >
                                 <Card 
                                     onClick={() => handleNotificationClick(n)}
-                                    className={`group cursor-pointer rounded-2xl overflow-hidden transition-all duration-300 ${!n.isRead ? 'bg-primary/5 border-primary/20 shadow-md shadow-primary/5' : 'bg-white border-slate-200 hover:shadow-lg hover:border-slate-300'}`}
+                                    className={`group cursor-pointer rounded-2xl overflow-hidden transition-colors duration-200 ${!n.isRead ? 'bg-brand-soft border-brand-tint' : 'bg-white border-line hover:border-line-strong'}`}
                                 >
                                     <div className="p-5 flex items-start gap-4 sm:gap-6">
-                                        <div className={`p-3 rounded-xl shadow-sm shrink-0 ${!n.isRead ? 'bg-white' : 'bg-slate-50 group-hover:bg-white transition-colors'}`}>
+                                        <div className={`flex h-11 w-11 items-center justify-center rounded-xl shrink-0 ${!n.isRead ? 'bg-white' : 'bg-surface-alt'}`}>
                                             {getIcon(n.type)}
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4 mb-2">
-                                                <h3 className={`text-base font-bold truncate ${!n.isRead ? 'text-slate-900' : 'text-slate-700'}`}>
+                                                <h3 className={`text-base font-bold truncate ${!n.isRead ? 'text-ink' : 'text-ink-soft'}`}>
                                                     {n.title}
                                                 </h3>
                                                 <div className="flex items-center gap-1.5 shrink-0">
-                                                    <Clock size={12} className={!n.isRead ? 'text-primary' : 'text-slate-400'} />
-                                                    <span className={`text-[11px] font-bold uppercase tracking-wider ${!n.isRead ? 'text-primary' : 'text-slate-400'}`}>
+                                                    <Clock size={12} className={!n.isRead ? 'text-brand-deep' : 'text-faint'} />
+                                                    <span className={`text-[11px] font-bold ${!n.isRead ? 'text-brand-deep' : 'text-faint'}`}>
                                                         {formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}
                                                     </span>
                                                 </div>
                                             </div>
-                                            <p className={`text-sm leading-relaxed ${!n.isRead ? 'text-slate-700 font-medium' : 'text-slate-500'}`}>
+                                            <p className={`text-sm leading-relaxed ${!n.isRead ? 'text-ink-soft font-medium' : 'text-muted-ink'}`}>
                                                 {n.body}
                                             </p>
                                         </div>
                                         <div className="shrink-0 flex items-center justify-center self-center sm:self-start h-full sm:pt-2">
                                             {!n.isRead ? (
-                                                <div className="w-2.5 h-2.5 rounded-full bg-primary" />
+                                                <div className="w-2.5 h-2.5 rounded-full bg-brand" />
                                             ) : (
-                                                <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-slate-400 transition-colors" />
+                                                <ChevronRight className="w-5 h-5 text-faint transition-colors group-hover:text-ink-soft" />
                                             )}
                                         </div>
                                     </div>

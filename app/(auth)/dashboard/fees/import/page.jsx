@@ -1,18 +1,21 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import { 
-  Upload, 
-  FileText, 
-  CheckCircle2, 
-  AlertCircle, 
+import {
+  Upload,
+  FileText,
+  CheckCircle2,
+  AlertCircle,
   ArrowLeft,
   X,
   FileSpreadsheet,
   Download
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import Link from 'next/link';
+import toast from 'react-hot-toast';
+import { DishuEmpty } from '@/components/Dishu';
+import { Button, IconButton, buttonClasses, Badge, IconTile, LoadingState } from '@/component/ui/CustomUI';
 
 const BulkImportPage = () => {
   const [file, setFile] = useState(null);
@@ -37,7 +40,7 @@ const BulkImportPage = () => {
     if (droppedFile && droppedFile.name.endsWith('.csv')) {
       processFile(droppedFile);
     } else {
-      alert('Please upload a valid CSV file');
+      toast.error('Please upload a valid CSV file');
     }
   };
 
@@ -61,59 +64,56 @@ const BulkImportPage = () => {
   };
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex items-center gap-4">
-          <Link href="/dashboard/fees" className="p-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 text-slate-500 hover:text-primary transition-all">
+          <Link href="/dashboard/fees" aria-label="Back to fees" title="Back to fees" className={buttonClasses({ variant: 'outline', size: 'icon' })}>
             <ArrowLeft size={20} />
           </Link>
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white uppercase">
-              Bulk Import Fees
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+              Bulk import fees
             </h1>
-            <p className="text-slate-500 font-medium">Upload CSV to record multiple payments at once</p>
+            <p className="text-sm text-muted-ink mt-0.5">Upload CSV to record multiple payments at once</p>
           </div>
         </div>
-        <button className="flex items-center gap-2 px-6 py-3 text-sm font-bold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200 transition-all">
-          <Download size={18} />
+        <Button variant="outline" leftIcon={<Download size={18} />}>
           Sample CSV
-        </button>
+        </Button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Upload Zone */}
-        <div className="lg:col-span-4 space-y-6">
-          <div 
+        <div className="lg:col-span-4 space-y-4">
+          <div
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current.click()}
-            className={`relative group cursor-pointer border-4 border-dashed rounded-[3rem] p-12 text-center transition-all ${
-              isDragging ? 'border-primary bg-primary/5 scale-[1.02]' : 'border-slate-100 dark:border-slate-800 hover:border-primary/50'
+            className={`relative group cursor-pointer border-2 border-dashed rounded-2xl p-8 text-center transition-colors ${
+              isDragging ? 'border-brand bg-brand-soft' : 'border-line-strong bg-white hover:border-brand'
             }`}
           >
-            <input 
-              type="file" 
-              ref={fileInputRef} 
-              className="hidden" 
+            <input
+              type="file"
+              ref={fileInputRef}
+              className="hidden"
               accept=".csv"
               onChange={handleFileSelect}
             />
             <div className="flex flex-col items-center">
-              <div className="p-6 bg-orange-100 dark:bg-primary/20 text-primary rounded-[2rem] mb-6 group-hover:scale-110 transition-transform">
-                <Upload size={40} />
-              </div>
-              <h3 className="text-lg font-bold mb-2">Drop your CSV here</h3>
-              <p className="text-sm text-slate-400">or click to browse files</p>
+              <IconTile icon={Upload} accent="mint" size="xl" className="mb-4" />
+              <h3 className="text-base font-bold text-ink mb-1">Drop your CSV here</h3>
+              <p className="text-sm text-muted-ink">or click to browse files</p>
             </div>
-            
-            <div className="mt-8 pt-8 border-t border-slate-50 dark:border-slate-800 text-left">
-              <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4">Required Columns</h4>
+
+            <div className="mt-6 pt-6 border-t border-line text-left">
+              <h4 className="text-[13px] font-bold text-ink-soft mb-3">Required columns</h4>
               <ul className="space-y-2">
                 {['Student Mobile', 'Fee Category', 'Payment Date', 'Amount'].map(col => (
-                  <li key={col} className="flex items-center gap-2 text-xs font-bold text-slate-600">
-                    <CheckCircle2 size={12} className="text-emerald-500" />
+                  <li key={col} className="flex items-center gap-2 text-sm font-medium text-ink-soft">
+                    <CheckCircle2 size={14} className="text-mint" />
                     {col}
                   </li>
                 ))}
@@ -122,79 +122,74 @@ const BulkImportPage = () => {
           </div>
 
           {file && (
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              className="p-6 bg-primary text-white rounded-[2rem] flex items-center justify-between shadow-xl shadow-orange-200"
+              className="p-4 bg-brand-soft border border-brand-tint text-brand-deep rounded-2xl flex items-center justify-between"
             >
-              <div className="flex items-center gap-4">
-                <FileSpreadsheet size={24} />
+              <div className="flex items-center gap-3 min-w-0">
+                <FileSpreadsheet size={22} className="shrink-0" />
                 <div className="flex flex-col overflow-hidden">
-                  <span className="font-bold truncate text-sm">{file.name}</span>
-                  <span className="text-[10px] opacity-70">Ready to import</span>
+                  <span className="font-bold truncate text-sm text-ink">{file.name}</span>
+                  <span className="text-xs text-muted-ink">Ready to import</span>
                 </div>
               </div>
-              <button onClick={() => setFile(null)} className="p-2 hover:bg-white/20 rounded-full transition-all">
-                <X size={20} />
-              </button>
+              <IconButton label="Remove file" size="sm" shape="rounded" variant="ghost" icon={<X size={18} />} onClick={() => setFile(null)} />
             </motion.div>
           )}
         </div>
 
         {/* Preview Zone */}
         <div className="lg:col-span-8">
-          <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden h-full">
-            <div className="p-8 border-b border-slate-50 dark:border-slate-800 flex items-center justify-between">
-              <h2 className="text-xl font-bold flex items-center gap-3">
-                <FileText className="text-primary" size={20} />
-                Data Preview
+          <div className="bg-white rounded-2xl border border-line-strong overflow-hidden h-full">
+            <div className="p-5 border-b border-line flex items-center justify-between">
+              <h2 className="text-base font-bold text-ink flex items-center gap-2">
+                <FileText className="text-brand" size={18} />
+                Data preview
               </h2>
               {preview.length > 0 && (
-                <button className="px-8 py-3 bg-primary text-white rounded-xl font-bold text-sm shadow-lg shadow-orange-100">
-                  Confirm & Import
-                </button>
+                <Button size="sm">
+                  Confirm & import
+                </Button>
               )}
             </div>
 
             <div className="overflow-x-auto">
               {loading ? (
-                <div className="p-20 flex flex-col items-center gap-4">
-                  <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-                  <p className="text-xs font-black uppercase tracking-widest text-slate-400">Processing Data...</p>
-                </div>
+                <LoadingState message="Processing data..." className="py-20" />
               ) : preview.length > 0 ? (
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="text-[10px] font-black uppercase tracking-[2px] text-slate-400">
-                      <th className="py-6 px-8">Mobile Number</th>
-                      <th className="py-6 px-8">Category</th>
-                      <th className="py-6 px-8">Date</th>
-                      <th className="py-6 px-8">Amount</th>
-                      <th className="py-6 px-8">Status</th>
+                    <tr className="bg-surface-alt text-xs font-bold text-muted-ink border-b border-line">
+                      <th className="py-3 px-6">Mobile number</th>
+                      <th className="py-3 px-6">Category</th>
+                      <th className="py-3 px-6">Date</th>
+                      <th className="py-3 px-6">Amount</th>
+                      <th className="py-3 px-6">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
+                  <tbody>
                     {preview.map((row, idx) => (
-                      <tr key={idx} className="group hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
-                        <td className="py-6 px-8">
-                          <span className="font-mono text-sm text-slate-900 dark:text-white">{row.mobile}</span>
+                      <tr key={idx} className="group border-b border-line last:border-0 hover:bg-surface-alt transition-colors">
+                        <td className="py-4 px-6">
+                          <span className="font-mono text-sm text-ink">{row.mobile}</span>
                         </td>
-                        <td className="py-6 px-8">
-                          <span className="text-sm font-bold text-slate-500">{row.category}</span>
+                        <td className="py-4 px-6">
+                          <span className="text-sm font-medium text-ink-soft">{row.category}</span>
                         </td>
-                        <td className="py-6 px-8 text-sm font-medium text-slate-500">{row.date}</td>
-                        <td className="py-6 px-8 font-black text-slate-900 dark:text-white">₹{row.amount.toLocaleString()}</td>
-                        <td className="py-6 px-8">
+                        <td className="py-4 px-6 text-sm text-muted-ink">{row.date}</td>
+                        <td className="py-4 px-6 font-bold text-ink">₹{row.amount.toLocaleString()}</td>
+                        <td className="py-4 px-6">
                           {row.status === 'VALID' ? (
-                            <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-black uppercase tracking-wider">
+                            <Badge variant="success">
                               <CheckCircle2 size={12} />
                               Valid
-                            </div>
+                            </Badge>
                           ) : (
-                            <div className="inline-flex items-center gap-2 px-3 py-1 bg-rose-50 text-rose-600 rounded-full text-[10px] font-black uppercase tracking-wider" title={row.error}>
+                            <Badge variant="error">
                               <AlertCircle size={12} />
                               {row.error}
-                            </div>
+                            </Badge>
                           )}
                         </td>
                       </tr>
@@ -202,13 +197,7 @@ const BulkImportPage = () => {
                   </tbody>
                 </table>
               ) : (
-                <div className="p-20 text-center">
-                  <div className="inline-flex p-6 bg-slate-50 dark:bg-slate-800 rounded-full mb-6">
-                    <FileSpreadsheet size={40} className="text-slate-300" />
-                  </div>
-                  <h3 className="text-lg font-bold text-slate-400">No data to display</h3>
-                  <p className="text-sm text-slate-400 max-w-xs mx-auto">Upload a CSV file to see a preview of the payments before confirming.</p>
-                </div>
+                <DishuEmpty title="No data to display" message="Upload a CSV file to see a preview of the payments before confirming." />
               )}
             </div>
           </div>

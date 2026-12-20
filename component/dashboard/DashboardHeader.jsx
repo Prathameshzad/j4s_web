@@ -3,28 +3,38 @@
 import React from 'react';
 import { useAuth } from '../../app/context/AuthContext';
 import { motion } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
+import Dishu from '@/components/Dishu';
 
+const greeting = () => {
+    const h = new Date().getHours();
+    if (h < 12) return 'Good morning';
+    if (h < 17) return 'Good afternoon';
+    return 'Good evening';
+};
+
+/** Orange welcome card with Dishu – mirrors the mobile HomeHeader. */
 const DashboardHeader = () => {
     const { displayName } = useAuth();
+    const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
 
     return (
-        <motion.div 
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-            className="mb-8"
+        <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: 'easeOut' }}
+            className="relative mb-8 overflow-hidden rounded-2xl bg-brand px-6 py-5 sm:px-8"
         >
-            <div className="flex flex-col gap-1">
-                <div className="flex items-center gap-2">
-                    <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-none">
-                        Welcome back, <span className="text-primary">{displayName}</span>
+            <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/10" />
+            <div className="pointer-events-none absolute right-24 -bottom-20 h-40 w-40 rounded-full bg-brand-deep/30" />
+            <div className="relative flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                    <p className="text-sm font-medium text-white/85">{greeting()},</p>
+                    <h1 className="mt-0.5 truncate text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                        {displayName || 'there'}
                     </h1>
-                    <Sparkles size={18} className="text-primary animate-pulse" />
+                    <p className="mt-2 text-xs font-medium text-white/80">{today}</p>
                 </div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">
-                    Here's what's happening in your academy today
-                </p>
+                <Dishu size={104} className="-my-3 hidden sm:block" />
             </div>
         </motion.div>
     );

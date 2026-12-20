@@ -1,21 +1,24 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useParams, useRouter } from 'next/navigation';
 import {
   ClipboardList, Calendar, BookOpen, Users, ChevronRight,
   Send, SendHorizonal, RotateCcw, Trash2, ArrowLeft, CheckCircle2,
-  Clock, AlertCircle, TrendingUp, PenLine, Layers, Pencil, X, Eye, UploadCloud
+  Clock, AlertCircle, TrendingUp, PenLine, Layers, Pencil, Eye, UploadCloud
 } from 'lucide-react';
-import { Button, Badge, Card, Spinner } from '@/component/ui/CustomUI';
+import {
+  Button, IconButton, Badge, Card, Chip, Spinner, IconTile, Input, Field, Select,
+  Dialog, DialogHeader, DialogTitle, DialogDescription, DialogBody, DialogFooter, ConfirmDialog
+} from '@/component/ui/CustomUI';
 import { PageHeader } from '@/component/ui/CustomUI';
 import { useExamDetail, useExamActions, useClassMonitor } from '@/hooks/useExam';
 import ExamStatusBadge from '@/component/exam/ExamStatusBadge';
 import ExamTypeTag from '@/component/exam/ExamTypeTag';
-import DeletePopup from '@/component/popup/DeletePopup';
 import BulkUploadModal from '@/component/BulkUploadModal';
 import { useAuth } from '@/app/context/AuthContext';
+import { DishuEmpty } from '@/components/Dishu';
 import axiosClient from '@/lib/axiosClient';
 import toast from 'react-hot-toast';
 
@@ -189,9 +192,9 @@ export default function ExamDetailPage() {
   if (!exam) {
     return (
       <div className="flex flex-col items-center justify-center h-[60vh] gap-4">
-        <AlertCircle size={40} className="text-slate-300" />
-        <p className="text-slate-500 font-semibold">Exam not found.</p>
-        <Button variant="ghost" onClick={() => router.push('/dashboard/exam')}>← Back to Exams</Button>
+        <AlertCircle size={40} className="text-faint" />
+        <p className="text-muted-ink font-semibold">Exam not found.</p>
+        <Button variant="outline" onClick={() => router.push('/dashboard/exam')}>← Back to exams</Button>
       </div>
     );
   }
@@ -206,30 +209,32 @@ export default function ExamDetailPage() {
       className="min-h-screen p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-8 overflow-x-hidden"
     >
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 pb-6 border-b border-border">
+      <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 pb-6 border-b border-line">
         <div className="space-y-3">
-          <button
+          <Button
+            variant="muted"
+            size="xs"
+            leftIcon={<ArrowLeft size={14} />}
             onClick={() => router.push('/dashboard/exam')}
-            className="flex items-center gap-2 text-[11px] font-semibold text-slate-400 hover:text-primary transition-colors"
+            className="-ml-3"
           >
-            <ArrowLeft size={14} />
-            Back to Examinations
-          </button>
+            Back to examinations
+          </Button>
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-4xl font-semibold text-tertiary tracking-tight">{exam.name}</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">{exam.name}</h1>
             <ExamStatusBadge status={exam.status} className="mt-1" />
           </div>
           <div className="flex items-center gap-3 flex-wrap">
             <ExamTypeTag type={exam.examType} />
-            <span className="text-[11px] text-slate-400 font-medium">
+            <span className="text-sm text-muted-ink font-medium">
               {new Date(exam.startDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
               {' — '}
               {new Date(exam.endDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
             </span>
-            <span className="text-[11px] text-slate-400 font-medium">· {exam.academicYear?.name}</span>
+            <span className="text-sm text-muted-ink font-medium">· {exam.academicYear?.name}</span>
           </div>
           {exam.description && (
-            <p className="text-sm text-slate-500 font-medium max-w-lg">{exam.description}</p>
+            <p className="text-sm text-muted-ink font-medium max-w-lg">{exam.description}</p>
           )}
         </div>
 
@@ -239,10 +244,9 @@ export default function ExamDetailPage() {
               <Button
                 onClick={() => router.push(`/dashboard/exam/${id}/results`)}
                 variant="outline"
-                className="border-emerald-200 text-emerald-700 hover:bg-emerald-50 font-semibold text-[11px]"
+                leftIcon={<TrendingUp size={15} />}
               >
-                <TrendingUp size={15} className="mr-2" />
-                View Results
+                View results
               </Button>
             )}
             {canGenerateResults && (
@@ -250,34 +254,30 @@ export default function ExamDetailPage() {
                 onClick={handleGenerateResults}
                 loading={generating}
                 variant="outline"
-                className="border-blue-200 text-blue-700 hover:bg-blue-50 font-semibold text-[11px]"
+                leftIcon={<RotateCcw size={15} />}
               >
-                <RotateCcw size={15} className="mr-2" />
-                Generate Results
+                Generate results
               </Button>
             )}
             {canPublish && (
               <Button
                 onClick={handlePublish}
                 loading={publishing}
-                className={exam.status === 'PUBLISHED'
-                  ? 'bg-amber-500 hover:bg-amber-600 text-white font-semibold text-[11px]'
-                  : 'bg-primary text-white font-semibold text-[11px]'}
+                variant={exam.status === 'PUBLISHED' ? 'soft' : 'primary'}
+                leftIcon={exam.status === 'PUBLISHED' ? <RotateCcw size={15} /> : <SendHorizonal size={15} />}
               >
-                {exam.status === 'PUBLISHED' ? (
-                  <><RotateCcw size={15} className="mr-2" />Unpublish</>
-                ) : (
-                  <><SendHorizonal size={15} className="mr-2" />Publish</>
-                )}
+                {exam.status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}
               </Button>
             )}
             {isInstitute && (
-              <button
+              <IconButton
+                label="Delete exam"
+                variant="danger-ghost"
+                size="lg"
+                shape="rounded"
+                icon={<Trash2 size={16} />}
                 onClick={() => setShowDelete(true)}
-                className="p-2.5 text-slate-400 hover:text-rose-500 hover:bg-rose-50 rounded-md transition-all border border-slate-200 hover:border-rose-200"
-              >
-                <Trash2 size={16} />
-              </button>
+              />
             )}
           </div>
         )}
@@ -286,18 +286,16 @@ export default function ExamDetailPage() {
       {/* Quick Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: 'Classes', value: totalClasses, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
-          { label: 'Subjects', value: totalSubjects, icon: BookOpen, color: 'text-purple-600', bg: 'bg-purple-50' },
-          { label: 'Status', value: exam.status === 'PUBLISHED' ? 'Published' : 'Draft', icon: CheckCircle2, color: exam.status === 'PUBLISHED' ? 'text-emerald-600' : 'text-amber-600', bg: exam.status === 'PUBLISHED' ? 'bg-emerald-50' : 'bg-amber-50' },
-          { label: 'Duration', value: `${Math.ceil((new Date(exam.endDate) - new Date(exam.startDate)) / (1000 * 60 * 60 * 24))} Days`, icon: Clock, color: 'text-primary', bg: 'bg-primary/5' },
+          { label: 'Classes', value: totalClasses, icon: Users, accent: 'sky' },
+          { label: 'Subjects', value: totalSubjects, icon: BookOpen, accent: 'grape' },
+          { label: 'Status', value: exam.status === 'PUBLISHED' ? 'Published' : 'Draft', icon: CheckCircle2, accent: exam.status === 'PUBLISHED' ? 'mint' : 'sun' },
+          { label: 'Duration', value: `${Math.ceil((new Date(exam.endDate) - new Date(exam.startDate)) / (1000 * 60 * 60 * 24))} days`, icon: Clock, accent: 'orange' },
         ].map((s, i) => (
-          <Card key={i} className="p-4 flex items-center gap-4">
-            <div className={`w-10 h-10 rounded-md ${s.bg} flex items-center justify-center flex-shrink-0`}>
-              <s.icon size={18} className={s.color} />
-            </div>
+          <Card key={i} className="p-5 flex items-center gap-4">
+            <IconTile icon={s.icon} accent={s.accent} size="sm" className="flex-shrink-0" />
             <div>
-              <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">{s.label}</p>
-              <p className="text-xl font-bold text-tertiary mt-0.5">{s.value}</p>
+              <p className="text-xs font-medium text-muted-ink">{s.label}</p>
+              <p className="text-xl font-bold text-ink mt-0.5">{s.value}</p>
             </div>
           </Card>
         ))}
@@ -310,16 +308,15 @@ export default function ExamDetailPage() {
 
       {/* Classes / Subjects grid */}
       <div>
-        <h2 className="text-lg font-bold text-tertiary mb-4">Classes & Subjects</h2>
+        <h2 className="text-base font-bold text-ink mb-4">Classes & subjects</h2>
         {exam.examClasses?.length === 0 ? (
-          <Card className="p-10 text-center">
-            <Users size={32} className="text-slate-200 mx-auto mb-3" />
-            <p className="text-slate-400 font-semibold text-sm">No classes assigned yet.</p>
-            {isInstitute && (
-              <p className="text-slate-400 text-[11px] mt-1">
-                Delete and recreate the exam to assign classes, or contact support.
-              </p>
-            )}
+          <Card>
+            <DishuEmpty
+              title="No classes assigned yet"
+              message={isInstitute
+                ? 'Delete and recreate the exam to assign classes, or contact support.'
+                : 'Classes for this exam will show up here once they are assigned.'}
+            />
           </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
@@ -334,58 +331,60 @@ export default function ExamDetailPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.05 }}
                 >
-                  <Card hover className="p-5 space-y-4">
+                  <Card className="p-5 space-y-4 hover:border-line-strong">
                     <div className="flex items-start justify-between">
                       <div>
-                        <h3 className="text-base font-bold text-tertiary">{className}</h3>
-                        <p className="text-[11px] text-slate-400 font-medium mt-0.5">
+                        <h3 className="text-base font-bold text-ink">{className}</h3>
+                        <p className="text-xs text-muted-ink font-medium mt-0.5">
                           {ec.class?.board?.name} · {ec.class?.medium?.name}
                         </p>
                       </div>
-                      <div className="w-9 h-9 rounded-md bg-primary/10 flex items-center justify-center">
-                        <Layers size={16} className="text-primary" />
-                      </div>
+                      <IconTile icon={Layers} accent="sky" size="sm" />
                     </div>
 
                     {/* Subject list */}
                     <div className="space-y-2">
                       {ec.examSubjects?.map(es => {
                         return (
-                          <div key={es.id} className="flex items-center justify-between py-1.5 border-b border-slate-50 last:border-0">
-                            <span className="text-[11px] font-semibold text-slate-600">{es.subject?.name}</span>
+                          <div key={es.id} className="flex items-center justify-between py-1.5 border-b border-line last:border-0">
+                            <span className="text-[13px] font-semibold text-ink-soft">{es.subject?.name}</span>
                             <div className="flex items-center gap-3">
-                              <div className="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-100">
-                                <span className="text-[9px] text-slate-500 font-bold">
+                              <div className="flex items-center gap-1.5 bg-surface-alt px-2 py-0.5 rounded-lg border border-line">
+                                <span className="text-[11px] text-muted-ink font-bold">
                                   Max: {es.maxMarks} · Pass: {es.passMarks}
                                 </span>
                                 {isInstitute && (
-                                  <button
+                                  <IconButton
+                                    label="Edit subject marks"
+                                    size="sm"
+                                    icon={<Pencil size={12} />}
                                     onClick={() => handleStartEditSubject(es, className)}
-                                    className="text-slate-400 hover:text-primary hover:bg-slate-200/50 p-0.5 rounded transition-all"
-                                    title="Edit Subject Marks"
-                                  >
-                                    <Pencil size={10} />
-                                  </button>
+                                    className="!h-6 !w-6"
+                                  />
                                 )}
                               </div>
-                              
+
                               {canEnterMarks && (
-                                <button
+                                <Button
+                                  variant="link"
+                                  size="xs"
+                                  leftIcon={<PenLine size={12} />}
                                   onClick={() => router.push(`/dashboard/exam/${id}/marks/${es.id}`)}
-                                  className="flex items-center gap-1 text-[10px] font-bold text-primary hover:text-primary-dark transition-colors"
+                                  className="!text-xs !text-brand-text"
                                 >
-                                  <PenLine size={12} />
-                                  {isInstitute ? 'Marks' : 'Enter Marks'}
-                                </button>
+                                  {isInstitute ? 'Marks' : 'Enter marks'}
+                                </Button>
                               )}
                               {canViewMarksOnly && (
-                                <button
+                                <Button
+                                  variant="link"
+                                  size="xs"
+                                  leftIcon={<Eye size={12} />}
                                   onClick={() => router.push(`/dashboard/exam/${id}/marks/${es.id}`)}
-                                  className="flex items-center gap-1 text-[10px] font-bold text-primary hover:text-primary-dark transition-colors"
+                                  className="!text-xs !text-brand-text"
                                 >
-                                  <Eye size={12} />
-                                  View Marks
-                                </button>
+                                  View marks
+                                </Button>
                               )}
                             </div>
                           </div>
@@ -394,27 +393,25 @@ export default function ExamDetailPage() {
                     </div>
 
                     {(isInstitute || ec.isClassTeacher) && (
-                      <div className="pt-2 border-t border-border flex items-center justify-between gap-2">
-                        <span className="text-[10px] text-slate-400 font-semibold">
+                      <div className="pt-3 border-t border-line flex items-center justify-between gap-2">
+                        <span className="text-xs text-muted-ink font-semibold">
                           {totalSubs} subjects
                         </span>
                         <div className="flex gap-2">
                           <Button
-                            variant="outline"
+                            variant="soft"
                             size="sm"
-                            className="text-[10px] font-semibold h-8 rounded-md border-primary/20 text-primary bg-primary/5 hover:bg-primary/10"
+                            leftIcon={<UploadCloud size={14} />}
                             onClick={() => setUploadModalState({ isOpen: true, classId: ec.classId, className })}
                           >
-                            <UploadCloud size={12} className="mr-1.5" />
-                            Bulk Upload
+                            Bulk upload
                           </Button>
                           <Button
                             variant="outline"
                             size="sm"
-                            className="text-[10px] font-semibold h-8 rounded-md border-slate-200"
+                            leftIcon={<TrendingUp size={14} />}
                             onClick={() => router.push(`/dashboard/exam/${id}/results/${ec.classId}`)}
                           >
-                            <TrendingUp size={12} className="mr-1.5" />
                             Results
                           </Button>
                         </div>
@@ -429,41 +426,28 @@ export default function ExamDetailPage() {
       </div>
 
       {/* Edit Subject Marks Modal */}
-      <AnimatePresence>
-        {editingSubject && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div className="fixed inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setEditingSubject(null)} />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="relative bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl border border-slate-100 z-10 space-y-6"
-            >
-              <div className="flex justify-between items-start">
-                <div>
-                  <h3 className="text-lg font-black text-slate-900 tracking-tight">Configure Marks</h3>
-                  <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">
-                    {editingSubject.name} · {editingSubject.className}
-                  </p>
-                </div>
-                <button
-                  onClick={() => setEditingSubject(null)}
-                  className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-800 transition-colors"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-
+      <Dialog
+        open={!!editingSubject}
+        onOpenChange={(open) => { if (!open) setEditingSubject(null); }}
+        size="sm"
+      >
+        <DialogHeader>
+          <DialogTitle>Configure marks</DialogTitle>
+          <DialogDescription>
+            {editingSubject?.name} · {editingSubject?.className}
+          </DialogDescription>
+        </DialogHeader>
+        <DialogBody className="space-y-6">
               {subjectError && (
-                <div className="p-3 bg-rose-50 border border-rose-100 text-rose-600 rounded-xl text-xs font-bold flex items-center gap-2">
+                <div className="p-3 bg-red-50 border border-red-100 text-danger rounded-xl text-xs font-bold flex items-center gap-2">
                   <AlertCircle size={14} className="shrink-0" />
                   {subjectError}
                 </div>
               )}
 
               {exam?.status === 'PUBLISHED' && (
-                <div className="p-3 bg-amber-55/60 border border-amber-100 text-amber-700 rounded-xl text-xs font-medium flex items-start gap-2">
-                  <AlertCircle size={14} className="shrink-0 mt-0.5 text-amber-500" />
+                <div className="p-3 bg-sun-soft text-ink-soft rounded-xl text-xs font-medium flex items-start gap-2">
+                  <AlertCircle size={14} className="shrink-0 mt-0.5 text-sun" />
                   <span>
                     <strong>Warning:</strong> This exam is published. Changing mark criteria may invalidate existing results.
                   </span>
@@ -471,56 +455,49 @@ export default function ExamDetailPage() {
               )}
 
               <div className="space-y-4">
-                <div>
-                  <label className="block text-[10px] font-black uppercase text-slate-400 tracking-widest mb-1.5">Maximum Marks</label>
-                  <input
+                <Field label="Maximum marks">
+                  <Input
                     type="number"
                     value={editForm.maxMarks}
                     onChange={(e) => setEditForm(prev => ({ ...prev, maxMarks: e.target.value }))}
                     placeholder="e.g. 100"
-                    className="w-full h-11 px-4 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all bg-white"
                   />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-black uppercase text-slate-400 tracking-widest mb-1.5">Passing Marks</label>
-                  <input
+                </Field>
+                <Field label="Passing marks">
+                  <Input
                     type="number"
                     value={editForm.passMarks}
                     onChange={(e) => setEditForm(prev => ({ ...prev, passMarks: e.target.value }))}
                     placeholder="e.g. 35"
-                    className="w-full h-11 px-4 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all bg-white"
                   />
-                </div>
+                </Field>
               </div>
+        </DialogBody>
+        <DialogFooter>
+          <Button
+            variant="outline"
+            onClick={() => setEditingSubject(null)}
+            disabled={savingSubject}
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handleSaveSubjectMarks}
+            loading={savingSubject}
+          >
+            Save configuration
+          </Button>
+        </DialogFooter>
+      </Dialog>
 
-              <div className="flex gap-3">
-                <Button
-                  variant="secondary"
-                  className="flex-1 h-11 rounded-xl text-xs font-bold uppercase tracking-widest"
-                  onClick={() => setEditingSubject(null)}
-                  disabled={savingSubject}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  className="flex-1 h-11 rounded-xl text-xs font-bold uppercase tracking-widest bg-primary text-white"
-                  onClick={handleSaveSubjectMarks}
-                  loading={savingSubject}
-                >
-                  Save Configuration
-                </Button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      <DeletePopup
-        isOpen={showDelete}
-        onClose={() => setShowDelete(false)}
+      <ConfirmDialog
+        open={showDelete}
+        onOpenChange={setShowDelete}
         onConfirm={handleDelete}
         loading={deleting}
-        title="Delete Examination?"
+        tone="danger"
+        confirmLabel="Delete now"
+        title="Delete examination?"
         message={`This will permanently delete "${exam.name}" along with all marks and results.`}
       />
 
@@ -529,7 +506,7 @@ export default function ExamDetailPage() {
         onClose={() => setUploadModalState({ isOpen: false, classId: null, className: '' })}
         onDownloadTemplate={handleDownloadClassTemplate}
         onUpload={handleBulkUploadClass}
-        title="Class Bulk Upload"
+        title="Class bulk upload"
         subtitle={`Upload all subject marks for ${uploadModalState.className}`}
       />
     </motion.div>
@@ -546,27 +523,27 @@ function ClassMonitorSection({ examId, managedClasses }) {
   const { data: monitorData, loading } = useClassMonitor(examId, selectedClassId);
 
   return (
-    <Card className="p-6 rounded-[1.5rem] border-slate-100 shadow-sm space-y-6 bg-slate-50/50">
+    <Card className="p-5 sm:p-6 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-800 tracking-tight flex items-center gap-2">
-            <Users size={20} className="text-primary" /> Class Teacher Dashboard
+          <h2 className="text-base font-bold text-ink tracking-tight flex items-center gap-2">
+            <Users size={18} className="text-brand" /> Class teacher dashboard
           </h2>
-          <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">
+          <p className="text-sm text-muted-ink mt-1">
             Monitor progress and view results for your assigned classes.
           </p>
         </div>
         {managedClasses.length > 1 && (
-          <select
+          <Select
             value={selectedClassId}
-            onChange={(e) => setSelectedClassId(e.target.value)}
-            className="h-10 px-3 border border-slate-200 rounded-xl text-xs font-bold outline-none bg-white focus:border-primary"
-          >
-            {managedClasses.map(c => {
-              const name = `${c.class?.standard?.name || ''} ${c.class?.division?.name || ''}`.trim();
-              return <option key={c.classId} value={c.classId}>{name}</option>;
-            })}
-          </select>
+            onValueChange={setSelectedClassId}
+            aria-label="Class"
+            className="sm:!w-56"
+            options={managedClasses.map(c => ({
+              value: c.classId,
+              label: `${c.class?.standard?.name || ''} ${c.class?.division?.name || ''}`.trim(),
+            }))}
+          />
         )}
       </div>
 
@@ -578,48 +555,48 @@ function ClassMonitorSection({ examId, managedClasses }) {
         <div className="space-y-8">
           {/* Progress Bar & Summary Stats */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card className="p-5 md:col-span-2 bg-white flex flex-col justify-between gap-4 rounded-2xl border-slate-100">
+            <Card className="p-5 md:col-span-2 bg-surface-alt flex flex-col justify-between gap-4">
               <div>
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Overall Marks Submission Progress</p>
+                <p className="text-[13px] font-bold text-ink-soft">Overall marks submission progress</p>
                 <div className="flex items-baseline gap-2 mt-2">
-                  <span className="text-3xl font-black tracking-tight text-slate-800">{monitorData.completionPercentage}%</span>
-                  <span className="text-xs text-slate-450 font-semibold">Completed</span>
+                  <span className="text-3xl font-bold tracking-tight text-ink">{monitorData.completionPercentage}%</span>
+                  <span className="text-xs text-muted-ink font-semibold">Completed</span>
                 </div>
               </div>
-              <div className="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+              <div className="w-full bg-white border border-line rounded-full h-3 overflow-hidden">
                 <div 
-                  className="bg-primary h-full transition-all duration-500 rounded-full" 
+                  className="bg-brand h-full transition-all duration-500 rounded-full" 
                   style={{ width: `${monitorData.completionPercentage}%` }} 
                 />
               </div>
             </Card>
-            <Card className="p-5 bg-white flex flex-col justify-center items-center text-center rounded-2xl border-slate-100">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Students</span>
-              <span className="text-4xl font-black text-primary mt-2">{monitorData.totalStudents}</span>
-              <span className="text-xs text-slate-450 font-semibold mt-1">Enrolled in {className}</span>
+            <Card className="p-5 bg-surface-alt flex flex-col justify-center items-center text-center">
+              <span className="text-[13px] font-bold text-ink-soft">Total students</span>
+              <span className="text-3xl font-bold text-ink mt-2">{monitorData.totalStudents}</span>
+              <span className="text-xs text-muted-ink font-semibold mt-1">Enrolled in {className}</span>
             </Card>
           </div>
 
           {/* Subject Submission Status */}
           <div className="space-y-4">
-            <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest px-1">Subject Submissions</h3>
+            <h3 className="text-[13px] font-bold text-ink-soft px-1">Subject submissions</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {monitorData.subjects?.map((sub) => (
-                <Card key={sub.examSubjectId} className="p-4 bg-white rounded-2xl border border-slate-100 hover:border-primary/20 transition-all">
+                <Card key={sub.examSubjectId} className="p-4 hover:border-line-strong">
                   <div className="flex justify-between items-start">
                     <div>
-                      <h4 className="text-sm font-bold text-slate-800">{sub.subjectName}</h4>
-                      <p className="text-[10px] text-slate-400 font-semibold mt-0.5">Teacher: {sub.teacherName}</p>
+                      <h4 className="text-sm font-bold text-ink">{sub.subjectName}</h4>
+                      <p className="text-xs text-muted-ink font-medium mt-0.5">Teacher: {sub.teacherName}</p>
                     </div>
-                    <Badge variant={sub.status === 'COMPLETED' ? 'success' : 'warning'} className="text-[9px] px-2 py-0.5">
+                    <Badge variant={sub.status === 'COMPLETED' ? 'success' : 'warning'}>
                       {sub.status === 'COMPLETED' ? 'Completed' : 'Pending'}
                     </Badge>
                   </div>
-                  <div className="mt-4 flex items-center justify-between text-[10px] font-bold text-slate-400">
-                    <span>{sub.markedCount} / {sub.totalStudents} Students</span>
+                  <div className="mt-4 flex items-center justify-between text-xs font-bold text-muted-ink">
+                    <span>{sub.markedCount} / {sub.totalStudents} students</span>
                     <span>{sub.completionPercentage}%</span>
                   </div>
-                  <div className="w-full bg-slate-50 rounded-full h-2 mt-1.5 overflow-hidden border border-slate-100">
+                  <div className="w-full bg-surface-alt rounded-full h-2 mt-1.5 overflow-hidden">
                     <div 
                       className={`h-full transition-all duration-300 ${sub.status === 'COMPLETED' ? 'bg-emerald-500' : 'bg-amber-500'}`} 
                       style={{ width: `${sub.completionPercentage}%` }} 
@@ -632,61 +609,59 @@ function ClassMonitorSection({ examId, managedClasses }) {
 
           {/* Generated Results */}
           <div className="space-y-4">
-            <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest px-1">Generated Student Results</h3>
+            <h3 className="text-[13px] font-bold text-ink-soft px-1">Generated student results</h3>
             {monitorData.results?.length === 0 ? (
-              <Card className="p-8 text-center bg-white rounded-2xl border-slate-100">
-                <AlertCircle size={28} className="text-slate-350 mx-auto mb-2" />
-                <p className="text-slate-500 font-semibold text-sm">Results are not generated yet.</p>
-                <p className="text-[10px] text-slate-450 mt-1">
-                  Once all teachers submit marks, results can be generated by the institute administrator.
-                </p>
+              <Card>
+                <DishuEmpty
+                  size={72}
+                  title="No results yet"
+                  message="Once all teachers submit marks, the institute administrator can generate results."
+                />
               </Card>
             ) : (
-              <Card className="overflow-hidden bg-white border border-slate-100 rounded-2xl">
+              <Card className="overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-slate-50 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                        <th className="px-5 py-3.5">Roll No</th>
+                      <tr className="bg-surface-alt border-b border-line text-xs font-bold text-muted-ink">
+                        <th className="px-5 py-3.5">Roll no</th>
                         <th className="px-5 py-3.5">Name</th>
-                        <th className="px-5 py-3.5">Total Marks</th>
+                        <th className="px-5 py-3.5">Total marks</th>
                         <th className="px-5 py-3.5">Percentage</th>
                         <th className="px-5 py-3.5">Grade</th>
                         <th className="px-5 py-3.5">Rank</th>
-                        <th className="px-5 py-3.5 text-right">Report Card</th>
+                        <th className="px-5 py-3.5 text-right">Report card</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-50 text-xs font-semibold text-slate-700">
+                    <tbody className="text-[13px] font-medium text-ink-soft">
                       {monitorData.results.map((res) => {
                         const name = [res.student?.firstName, res.student?.middleName, res.student?.lastName]
                           .filter(Boolean)
                           .join(' ') || res.student?.user?.name || 'Unknown';
                         
                         return (
-                          <tr key={res.id} className="hover:bg-slate-50/50 transition-colors">
-                            <td className="px-5 py-3.5 text-slate-400">#{res.student?.rollNumber || '---'}</td>
-                            <td className="px-5 py-3.5 text-slate-900 font-bold">{name}</td>
+                          <tr key={res.id} className="border-b border-line last:border-0 hover:bg-surface-alt transition-colors">
+                            <td className="px-5 py-3.5 text-faint">#{res.student?.rollNumber || '---'}</td>
+                            <td className="px-5 py-3.5 text-ink font-bold">{name}</td>
                             <td className="px-5 py-3.5">{res.totalMarks} / {res.maxTotalMarks}</td>
                             <td className="px-5 py-3.5">
-                              <span className={res.isPassed ? 'text-green-600 font-bold' : 'text-rose-600 font-bold'}>
+                              <span className={res.isPassed ? 'text-mint font-bold' : 'text-danger font-bold'}>
                                 {res.percentage.toFixed(1)}%
                               </span>
                             </td>
                             <td className="px-5 py-3.5">
-                              <Badge variant={res.isPassed ? 'success' : 'destructive'} className="text-[9px] font-bold">
+                              <Badge variant={res.isPassed ? 'success' : 'error'}>
                                 {res.grade.replace('_', '+')}
                               </Badge>
                             </td>
                             <td className="px-5 py-3.5">
-                              <span className="bg-slate-105 text-slate-700 px-2 py-0.5 rounded font-black text-[10px]">
-                                Rank {res.rank || 'N/A'}
-                              </span>
+                              <Chip>Rank {res.rank || 'N/A'}</Chip>
                             </td>
                             <td className="px-5 py-3.5 text-right">
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="text-[10px] font-bold text-primary hover:bg-primary/5 rounded-lg px-3 py-1 h-8"
+                                className="text-brand hover:bg-brand-soft"
                                 onClick={async () => {
                                   try {
                                     const axiosRes = await axiosClient.get(`/exam/results/${res.id}/report-card`, { responseType: 'blob' });
@@ -715,7 +690,7 @@ function ClassMonitorSection({ examId, managedClasses }) {
           </div>
         </div>
       ) : (
-        <div className="text-center py-6 text-slate-400 font-medium text-sm">Failed to load monitoring data.</div>
+        <div className="text-center py-6 text-muted-ink font-medium text-sm">Failed to load monitoring data.</div>
       )}
     </Card>
   );

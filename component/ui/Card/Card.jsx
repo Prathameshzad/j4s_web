@@ -1,34 +1,41 @@
 import React from 'react';
 import '../ui.css';
 
-export const Card = ({ children, className = '', ...props }) => {
+/**
+ * Mirrors mobile Card: white surface, 16px radius, 1px #DDDDDD border, no shadow.
+ * Clips its content, except while a Select inside it is open, so the list isn't cut off.
+ * `tone` gives the pastel accent surface (mobile tone="mint" etc.).
+ */
+const TONE = {
+  orange: 'bg-brand-soft border-brand-tint', sky: 'bg-sky-soft border-sky-tint', mint: 'bg-mint-soft border-mint-tint',
+  berry: 'bg-berry-soft border-berry-tint', sun: 'bg-sun-soft border-sun-tint', grape: 'bg-grape-soft border-grape-tint',
+};
+export const Card = ({ children, className = '', tone, ...props }) => {
   const hasBg = className.includes('bg-');
+  const surface = tone && TONE[tone] ? TONE[tone] : `${!hasBg ? 'bg-white' : ''} border-line-strong`;
   return (
-    <div 
-      className={`${!hasBg ? 'bg-white dark:bg-slate-900' : ''} rounded-md border border-border shadow-sm overflow-hidden relative group transition-all duration-300 hover:shadow-md ${className}`} 
-      {...props}
-    >
+    <div className={`${surface} rounded-2xl border overflow-hidden has-[[aria-haspopup=listbox][aria-expanded=true]]:overflow-visible relative group ${className}`} {...props}>
       {children}
     </div>
   );
 };
 
 export const CardHeader = ({ children, className = '' }) => (
-  <div className={`p-6 pb-4 border-b border-slate-50 dark:border-slate-800 ${className}`}>{children}</div>
+  <div className={`p-5 pb-3 ${className}`}>{children}</div>
 );
 
 export const CardTitle = ({ children, className = '' }) => (
-  <h3 className={`text-lg font-bold text-slate-900 dark:text-white tracking-tight font-header ${className}`}>{children}</h3>
+  <h3 className={`text-lg font-bold text-ink leading-6 ${className}`}>{children}</h3>
 );
 
 export const CardContent = ({ children, className = '' }) => (
-  <div className={`p-6 ${className}`}>{children}</div>
+  <div className={`p-5 ${className}`}>{children}</div>
 );
 
 export const CardDescription = ({ children, className = '' }) => (
-  <p className={`text-[12px] font-semibold text-slate-500 dark:text-slate-400 mt-1 uppercase tracking-wider ${className}`}>{children}</p>
+  <p className={`text-[13px] leading-[18px] text-muted-ink mt-0.5 ${className}`}>{children}</p>
 );
 
 export const CardFooter = ({ children, className = '' }) => (
-  <div className={`p-6 pt-4 border-t border-slate-50 dark:border-slate-800 ${className}`}>{children}</div>
+  <div className={`p-5 pt-3 border-t border-line ${className}`}>{children}</div>
 );

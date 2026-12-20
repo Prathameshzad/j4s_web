@@ -4,15 +4,19 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/app/context/AuthContext';
 import { getMediaUrl } from '@/utils/media';
 import {
-  Loader2, User, Mail, Phone, Briefcase, GraduationCap,
+  User, Mail, Phone, Briefcase, GraduationCap,
   Users, MapPin, Calendar, Camera, BookOpen, Clock,
   LifeBuoy, Send, ShieldCheck, Star, Sparkles, Building,
   ArrowRight, CreditCard, ClipboardCheck, MessageSquare,
   Shield, Info, ChevronRight
 } from 'lucide-react';
-import { Card, Button, Badge, Avatar, AvatarFallback, AvatarImage } from '@/component/ui/CustomUI';
+import {
+  Card, Button, Badge, Avatar, AvatarFallback, AvatarImage, UserAvatar,
+  IconTile, LoadingState, Field, Input, Textarea, Select
+} from '@/component/ui/CustomUI';
 import { toast } from 'react-hot-toast';
 import { motion } from 'framer-motion';
+import { DishuEmpty } from '@/components/Dishu';
 
 export default function MyProfile() {
   const { token, selectedProfile, loading: authLoading, displayName } = useAuth();
@@ -85,14 +89,7 @@ export default function MyProfile() {
   };
 
   if (authLoading || loading) {
-    return (
-      <div className="h-[70vh] flex flex-col items-center justify-center">
-        <Loader2 className="animate-spin text-primary w-12 h-12 mb-4 opacity-50" />
-        <p className="text-muted-foreground font-bold text-xs uppercase tracking-widest animate-pulse">
-          Loading Profile...
-        </p>
-      </div>
-    );
+    return <LoadingState message="Loading profile..." className="h-[70vh]" />;
   }
 
   const isTeacher = profile?.type === 'teacher';
@@ -101,86 +98,86 @@ export default function MyProfile() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="max-w-6xl mx-auto py-8 px-4 space-y-10 mb-20"
+      className="max-w-6xl mx-auto py-6 px-4 space-y-8 mb-20"
     >
       {/* Profile Header */}
-      <Card className="relative overflow-hidden border-none shadow-xl bg-slate-900 rounded-[2.5rem] p-8 md:p-12">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-primary opacity-10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-        <div className="absolute bottom-0 left-0 w-48 h-48 bg-blue-500 opacity-5 rounded-full blur-2xl translate-y-1/2 -translate-x-1/4" />
+      <div className="relative overflow-hidden rounded-2xl bg-brand p-6 md:p-8">
+        <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/10" />
+        <div className="pointer-events-none absolute right-24 -bottom-20 h-40 w-40 rounded-full bg-brand-deep/30" />
 
-        <div className="relative flex flex-col md:flex-row items-center md:items-end gap-8">
+        <div className="relative flex flex-col md:flex-row items-center md:items-end gap-6">
           <div className="relative">
-            <div className="w-32 h-32 md:w-40 md:h-40 rounded-3xl bg-white p-1.5 shadow-2xl">
-              <Avatar className="w-full h-full rounded-2xl border-none">
+            <div className="w-28 h-28 md:w-32 md:h-32 rounded-2xl bg-white p-1.5">
+              <Avatar className="w-full h-full rounded-xl border-none">
                 <AvatarImage src={getMediaUrl(profile?.basicDetails?.avatarUrl)} />
-                <AvatarFallback className="bg-slate-100 text-primary text-4xl font-black">
+                <AvatarFallback className="bg-brand-soft text-brand-deep text-4xl font-bold">
                   {profile?.basicDetails?.name?.charAt(0)}
                 </AvatarFallback>
               </Avatar>
             </div>
-            <div className="absolute -bottom-2 -right-2 p-2 bg-primary rounded-xl text-white shadow-lg border-2 border-slate-900">
+            <div className="absolute -bottom-2 -right-2 p-2 bg-white rounded-xl text-brand border border-line-strong">
               {isTeacher ? <Briefcase size={18} /> : (isStudent ? <GraduationCap size={18} /> : <Users size={18} />)}
             </div>
           </div>
 
-          <div className="text-center md:text-left flex-1">
+          <div className="text-center md:text-left flex-1 min-w-0">
             <div className="flex flex-col md:flex-row items-center gap-3 mb-2">
-              <h1 className="text-3xl md:text-4xl font-black text-white tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
                 {profile?.basicDetails?.name}
               </h1>
-              <Badge variant="primary" className="bg-primary/20 text-primary border-primary/30 backdrop-blur-sm px-4 py-1">
+              <span className="inline-flex items-center rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-bold text-white">
                 {selectedProfile?.role}
-              </Badge>
+              </span>
             </div>
-            <p className="text-slate-400 font-bold flex items-center justify-center md:justify-start gap-2 text-sm">
-              <Building size={16} className="text-primary" />
+            <p className="text-white/85 font-medium flex items-center justify-center md:justify-start gap-2 text-sm">
+              <Building size={16} className="text-white" />
               {profile?.basicDetails?.instituteName}
             </p>
           </div>
 
-          <div className="hidden lg:flex items-center gap-4 bg-white/5 backdrop-blur-md p-4 rounded-2xl border border-white/10">
-            <div className="text-center px-4 border-r border-white/10">
-              <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Status</p>
+          <div className="hidden lg:flex items-center gap-4 bg-white/15 p-4 rounded-2xl">
+            <div className="text-center px-4 border-r border-white/20">
+              <p className="text-xs font-medium text-white/80 mb-1">Status</p>
               <div className="flex items-center gap-1.5">
-                <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                <span className="text-xs font-bold text-white">ACTIVE</span>
+                <div className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                <span className="text-xs font-bold text-white">Active</span>
               </div>
             </div>
             <div className="text-center px-4">
-              <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Member Since</p>
+              <p className="text-xs font-medium text-white/80 mb-1">Member since</p>
               <span className="text-xs font-bold text-white">2024</span>
             </div>
           </div>
         </div>
-      </Card>
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Basic Info Column */}
-        <div className="lg:col-span-4 space-y-6">
-          <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest flex items-center gap-2 px-2">
-            <Info size={14} className="text-primary" /> Contact Details
+        <div className="lg:col-span-4 space-y-4">
+          <h3 className="text-base font-bold text-ink flex items-center gap-2 px-1">
+            <Info size={16} className="text-brand" /> Contact details
           </h3>
-          <Card className="p-6 rounded-3xl border-slate-100 shadow-sm space-y-6">
-            <InfoItem icon={<Mail size={18} />} label="Email" value={profile?.basicDetails?.email || 'N/A'} color="orange" />
-            <InfoItem icon={<Phone size={18} />} label="Phone" value={profile?.basicDetails?.phone || 'N/A'} color="blue" />
+          <Card className="p-5 space-y-5">
+            <InfoItem icon={Mail} label="Email" value={profile?.basicDetails?.email || 'N/A'} color="orange" />
+            <InfoItem icon={Phone} label="Phone" value={profile?.basicDetails?.phone || 'N/A'} color="blue" />
             {profile?.basicDetails?.whatsappNo && (
-              <InfoItem icon={<MessageSquare size={18} />} label="WhatsApp" value={profile?.basicDetails?.whatsappNo} color="green" />
+              <InfoItem icon={MessageSquare} label="WhatsApp" value={profile?.basicDetails?.whatsappNo} color="green" />
             )}
-            <InfoItem icon={<Shield size={18} />} label="Verification" value="Verified User" color="purple" />
+            <InfoItem icon={Shield} label="Verification" value="Verified User" color="purple" />
           </Card>
 
           {isTeacher && (
             <div className="grid grid-cols-2 gap-4">
               <StatCard label="Experience" value={`${profile?.basicDetails?.experience || 0} Years`} />
-              <StatCard label="Blood Group" value={profile?.basicDetails?.bloodGroup || 'N/A'} />
+              <StatCard label="Blood group" value={profile?.basicDetails?.bloodGroup || 'N/A'} />
             </div>
           )}
 
           {isStudent && (
             <div className="grid grid-cols-2 gap-4">
-              <StatCard label="Roll No" value={profile?.basicDetails?.rollNumber || '---'} />
+              <StatCard label="Roll no" value={profile?.basicDetails?.rollNumber || '---'} />
               <StatCard label="Gender" value={profile?.basicDetails?.gender || 'N/A'} />
             </div>
           )}
@@ -192,20 +189,20 @@ export default function MyProfile() {
           {/* TEACHER: Assigned Classes */}
           {isTeacher && (
             <section className="space-y-4">
-              <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest px-2">My Classes</h3>
+              <h3 className="text-base font-bold text-ink px-1">My classes</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {profile?.classes?.length > 0 ? profile.classes.map((c, i) => (
-                  <Card key={i} className="p-5 rounded-2xl border-slate-100 hover:border-primary/30 transition-all group">
+                  <Card key={i} className="p-5 hover:border-line-strong transition-colors group">
                     <div className="flex items-center justify-between mb-3">
-                      <Badge variant="neutral" className="text-[9px]">{c.board || 'CBSE'}</Badge>
-                      <span className="text-[10px] font-bold text-primary uppercase">{c.medium || 'English'}</span>
+                      <Badge variant="neutral">{c.board || 'CBSE'}</Badge>
+                      <span className="text-xs font-bold text-brand-deep">{c.medium || 'English'}</span>
                     </div>
-                    <h4 className="text-lg font-black text-slate-900 group-hover:text-primary transition-colors">{c.name}</h4>
+                    <h4 className="text-base font-bold text-ink group-hover:text-brand transition-colors">{c.name}</h4>
                   </Card>
                 )) : (
-                  <div className="col-span-2 p-8 text-center bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
-                    <p className="text-slate-400 text-sm font-medium">No assigned classes found.</p>
-                  </div>
+                  <Card className="col-span-full">
+                    <DishuEmpty size={72} title="No classes yet" message="Classes assigned to you will show up here." />
+                  </Card>
                 )}
               </div>
             </section>
@@ -214,34 +211,34 @@ export default function MyProfile() {
           {/* STUDENT: Academic Profile */}
           {isStudent && (
             <section className="space-y-4">
-              <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest px-2">Academic Profile</h3>
-              <Card className="p-8 rounded-3xl border-slate-100 shadow-sm">
+              <h3 className="text-base font-bold text-ink px-1">Academic profile</h3>
+              <Card className="p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   <div className="space-y-1">
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Current Class</p>
-                    <p className="text-3xl font-black text-slate-900 leading-none">{profile?.basicDetails?.className}</p>
+                    <p className="text-[13px] font-bold text-ink-soft">Current class</p>
+                    <p className="text-3xl font-bold text-ink leading-none">{profile?.basicDetails?.className}</p>
                     <div className="flex items-center gap-2 pt-3">
-                      <Badge variant="success">Active Student</Badge>
+                      <Badge variant="success">Active student</Badge>
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-6">
                     <div>
-                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Roll Number</p>
-                      <p className="text-sm font-bold text-slate-900">{profile?.basicDetails?.rollNumber || 'N/A'}</p>
+                      <p className="text-xs text-muted-ink mb-1">Roll number</p>
+                      <p className="text-sm font-bold text-ink">{profile?.basicDetails?.rollNumber || 'N/A'}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Blood Group</p>
-                      <p className="text-sm font-bold text-slate-900">{profile?.basicDetails?.bloodGroup || 'N/A'}</p>
+                      <p className="text-xs text-muted-ink mb-1">Blood group</p>
+                      <p className="text-sm font-bold text-ink">{profile?.basicDetails?.bloodGroup || 'N/A'}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">D.O.B</p>
-                      <p className="text-sm font-bold text-slate-900">
+                      <p className="text-xs text-muted-ink mb-1">D.O.B</p>
+                      <p className="text-sm font-bold text-ink">
                         {profile?.basicDetails?.dateOfBirth ? new Date(profile.basicDetails.dateOfBirth).toLocaleDateString() : 'N/A'}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Admission Status</p>
-                      <p className="text-sm font-bold text-green-600">CONFIRMED</p>
+                      <p className="text-xs text-muted-ink mb-1">Admission status</p>
+                      <p className="text-sm font-bold text-mint">Confirmed</p>
                     </div>
                   </div>
                 </div>
@@ -252,37 +249,33 @@ export default function MyProfile() {
           {/* PARENT: Linked Children */}
           {isParent && (
             <section className="space-y-4">
-              <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest px-2">Linked Children</h3>
+              <h3 className="text-base font-bold text-ink px-1">Linked children</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {profile?.children?.length > 0 ? profile.children.map((child, i) => (
-                  <Card key={i} className="p-6 rounded-3xl border-slate-100 hover:shadow-lg transition-all group overflow-hidden relative">
-                    <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-[3rem] -mr-6 -mt-6 transition-transform group-hover:scale-110" />
-
-                    <div className="flex items-center gap-4 mb-6">
-                      <div className="w-14 h-14 rounded-2xl bg-slate-50 flex items-center justify-center text-xl font-black text-primary border border-slate-100">
-                        {child.name?.charAt(0)}
-                      </div>
+                  <Card key={i} className="p-5 hover:border-line-strong transition-colors group">
+                    <div className="flex items-center gap-4 mb-5">
+                      <UserAvatar name={child.name || ''} size={48} shape="tile" />
                       <div>
-                        <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Student</p>
-                        <h4 className="text-lg font-black text-slate-900">{child.name}</h4>
+                        <p className="text-xs text-muted-ink mb-0.5">Student</p>
+                        <h4 className="text-base font-bold text-ink">{child.name}</h4>
                       </div>
                     </div>
 
                     <div className="space-y-2">
-                      <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl">
-                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Class</span>
-                        <span className="text-xs font-bold text-slate-900">{child.className}</span>
+                      <div className="flex justify-between items-center p-3 bg-surface-alt rounded-xl">
+                        <span className="text-xs text-muted-ink">Class</span>
+                        <span className="text-xs font-bold text-ink">{child.className}</span>
                       </div>
-                      <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl">
-                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Roll No</span>
-                        <span className="text-xs font-bold text-slate-900">#{child.rollNumber || '---'}</span>
+                      <div className="flex justify-between items-center p-3 bg-surface-alt rounded-xl">
+                        <span className="text-xs text-muted-ink">Roll no</span>
+                        <span className="text-xs font-bold text-ink">#{child.rollNumber || '---'}</span>
                       </div>
                     </div>
                   </Card>
                 )) : (
-                  <div className="col-span-2 p-12 text-center bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200">
-                    <p className="text-slate-400 text-sm font-medium">No linked student profiles found.</p>
-                  </div>
+                  <Card className="col-span-full">
+                    <DishuEmpty size={72} title="No linked children yet" message="Student profiles linked to your account will show up here." />
+                  </Card>
                 )}
               </div>
             </section>
@@ -290,60 +283,53 @@ export default function MyProfile() {
 
           {/* Support Ticket Section */}
           <section className="space-y-4">
-            <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest px-2">Need Assistance?</h3>
-            <Card className="p-8 rounded-3xl border-slate-100 shadow-sm">
+            <h3 className="text-base font-bold text-ink px-1">Need assistance?</h3>
+            <Card className="p-6">
               <form onSubmit={handleSupportSubmit} className="space-y-5">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Category</label>
-                    <select
-                      className="w-full h-12 px-4 rounded-xl border border-slate-100 bg-slate-50 focus:bg-white focus:border-primary outline-none text-xs font-bold transition-all"
+                  <Field label="Category">
+                    <Select
                       value={supportData.category}
-                      onChange={(e) => setSupportData({ ...supportData, category: e.target.value })}
-                    >
-                      <option value="TECHNICAL">Technical Issue</option>
-                      <option value="ACADEMIC">Academic Support</option>
-                      <option value="FEES">Fee Related</option>
-                      <option value="GENERAL">General Help</option>
-                    </select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Priority</label>
-                    <select
-                      className="w-full h-12 px-4 rounded-xl border border-slate-100 bg-slate-50 focus:bg-white focus:border-primary outline-none text-xs font-bold transition-all"
+                      onValueChange={(val) => setSupportData({ ...supportData, category: val })}
+                      options={[
+                        { value: 'TECHNICAL', label: 'Technical Issue' },
+                        { value: 'ACADEMIC', label: 'Academic Support' },
+                        { value: 'FEES', label: 'Fee Related' },
+                        { value: 'GENERAL', label: 'General Help' },
+                      ]}
+                    />
+                  </Field>
+                  <Field label="Priority">
+                    <Select
                       value={supportData.priority}
-                      onChange={(e) => setSupportData({ ...supportData, priority: e.target.value })}
-                    >
-                      <option value="LOW">Low</option>
-                      <option value="MEDIUM">Medium</option>
-                      <option value="HIGH">High</option>
-                      <option value="URGENT">Urgent</option>
-                    </select>
-                  </div>
+                      onValueChange={(val) => setSupportData({ ...supportData, priority: val })}
+                      options={[
+                        { value: 'LOW', label: 'Low' },
+                        { value: 'MEDIUM', label: 'Medium' },
+                        { value: 'HIGH', label: 'High' },
+                        { value: 'URGENT', label: 'Urgent' },
+                      ]}
+                    />
+                  </Field>
                 </div>
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Subject</label>
-                  <input
-                    className="w-full h-12 px-4 rounded-xl border border-slate-100 bg-slate-50 focus:bg-white focus:border-primary outline-none text-sm font-bold transition-all"
+                <Field label="Subject">
+                  <Input
                     placeholder="Short summary of your issue"
                     value={supportData.subject}
                     onChange={(e) => setSupportData({ ...supportData, subject: e.target.value })}
                     required
                   />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Detailed Description</label>
-                  <textarea
-                    className="w-full min-h-[120px] p-4 rounded-xl border border-slate-100 bg-slate-50 focus:bg-white focus:border-primary outline-none text-sm font-medium transition-all"
+                </Field>
+                <Field label="Detailed description">
+                  <Textarea
                     placeholder="Describe your concern in detail..."
                     value={supportData.message}
                     onChange={(e) => setSupportData({ ...supportData, message: e.target.value })}
                     required
                   />
-                </div>
-                <Button type="submit" disabled={submitting} className="w-full h-14 rounded-xl bg-slate-900 text-white font-black uppercase tracking-widest text-xs hover:bg-black transition-all">
-                  {submitting ? <Loader2 className="animate-spin mr-2" /> : <Send className="mr-2" size={16} />}
-                  Send Ticket
+                </Field>
+                <Button type="submit" loading={submitting} size="lg" fullWidth leftIcon={<Send size={16} />}>
+                  Send ticket
                 </Button>
               </form>
             </Card>
@@ -356,21 +342,19 @@ export default function MyProfile() {
 
 // Helper Components
 function InfoItem({ icon, label, value, color }) {
-  const colorMap = {
-    orange: "text-orange-600 bg-orange-50",
-    blue: "text-blue-600 bg-blue-50",
-    green: "text-green-600 bg-green-50",
-    purple: "text-purple-600 bg-purple-50"
+  const accentMap = {
+    orange: 'orange',
+    blue: 'sky',
+    green: 'mint',
+    purple: 'grape'
   };
 
   return (
-    <div className="flex items-center gap-4 group">
-      <div className={`p-3 rounded-xl transition-transform group-hover:scale-110 ${colorMap[color] || colorMap.blue}`}>
-        {icon}
-      </div>
+    <div className="flex items-center gap-4">
+      <IconTile icon={icon} accent={accentMap[color] || 'sky'} size="sm" />
       <div className="flex-1 min-w-0">
-        <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-0.5">{label}</p>
-        <p className="text-sm font-bold text-slate-900 truncate">{value}</p>
+        <p className="text-xs text-muted-ink mb-0.5">{label}</p>
+        <p className="text-sm font-bold text-ink truncate">{value}</p>
       </div>
     </div>
   );
@@ -378,9 +362,9 @@ function InfoItem({ icon, label, value, color }) {
 
 function StatCard({ label, value }) {
   return (
-    <Card className="p-4 text-center border-slate-100 shadow-sm rounded-2xl">
-      <p className="text-lg font-black text-slate-900 tracking-tight">{value}</p>
-      <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-0.5">{label}</p>
+    <Card className="p-4 text-center">
+      <p className="text-lg font-bold text-ink tracking-tight">{value}</p>
+      <p className="text-xs text-muted-ink mt-0.5">{label}</p>
     </Card>
   );
 }

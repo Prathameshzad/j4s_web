@@ -58,21 +58,21 @@ export default function EditNoticePage() {
     if (loading) return (
         <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
             <Spinner size="lg" />
-            <p className="text-slate-500 font-medium animate-pulse">Loading notice details...</p>
+            <p className="text-sm font-medium text-muted-ink animate-pulse">Loading notice details...</p>
         </div>
     );
     
     if (!notice) return (
         <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
-            <div className="p-4 bg-red-50 rounded-full text-red-500">
+            <div className="rounded-full bg-red-50 p-4 text-danger">
                 <Bell className="w-12 h-12" />
             </div>
-            <p className="text-xl font-bold text-slate-800">Notice not found</p>
+            <p className="text-xl font-bold text-ink">Notice not found</p>
         </div>
     );
 
     return (
-        <div className="p-4 md:p-8 max-w-5xl mx-auto space-y-8 animate-in fade-in duration-700">
+        <div className="p-4 md:p-8 max-w-5xl mx-auto space-y-8">
             <div className="flex flex-col gap-2">
                 <Breadcrumb>
                     <BreadcrumbList>
@@ -85,18 +85,18 @@ export default function EditNoticePage() {
                         </BreadcrumbItem>
                         <BreadcrumbSeparator />
                         <BreadcrumbItem>
-                            <BreadcrumbPage>Edit Notice</BreadcrumbPage>
+                            <BreadcrumbPage>Edit notice</BreadcrumbPage>
                         </BreadcrumbItem>
                     </BreadcrumbList>
                 </Breadcrumb>
                 
                 <div className="flex items-center gap-4 mt-2">
-                    <div className="p-4 bg-primary/10 rounded-3xl">
-                        <Edit3 className="w-8 h-8 text-primary" />
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-soft">
+                        <Edit3 className="h-[22px] w-[22px] text-brand" />
                     </div>
                     <div>
-                        <h1 className="text-3xl font-black text-slate-800 tracking-tight">Edit Notice</h1>
-                        <p className="text-slate-500 font-medium">Update announcement details for your students and parents.</p>
+                        <h1 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">Edit notice</h1>
+                        <p className="mt-0.5 text-sm text-muted-ink">Update announcement details for your students and parents.</p>
                     </div>
                 </div>
             </div>

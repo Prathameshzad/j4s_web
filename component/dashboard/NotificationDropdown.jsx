@@ -9,11 +9,14 @@ import {
   DropdownMenuSeparator, 
   DropdownMenuTrigger,
   Button,
+  IconButton,
+  IconTile,
   Badge
-} from '../ui/CustomUI';
+} from '@/component/ui/CustomUI';
 import { Bell, MessageSquare, FileText, Calendar, CheckCircle, Info } from 'lucide-react';
 import { useNotifications } from '../../context/NotificationContext';
 import { formatDistanceToNow } from 'date-fns';
+import { DishuEmpty } from '@/components/Dishu';
 import { useRouter } from 'next/navigation';
 
 const NotificationDropdown = () => {
@@ -22,12 +25,12 @@ const NotificationDropdown = () => {
 
   const getIcon = (type) => {
     switch (type) {
-      case 'CHAT': return <MessageSquare className="h-4 w-4 text-blue-500" />;
-      case 'HOMEWORK': return <FileText className="h-4 w-4 text-orange-500" />;
-      case 'LEAVE': return <Calendar className="h-4 w-4 text-purple-500" />;
-      case 'NOTICE': return <Bell className="h-4 w-4 text-primary" />;
-      case 'ATTENDANCE': return <CheckCircle className="h-4 w-4 text-emerald-500" />;
-      default: return <Info className="h-4 w-4 text-slate-400" />;
+      case 'CHAT': return { icon: MessageSquare, accent: 'sky' };
+      case 'HOMEWORK': return { icon: FileText, accent: 'orange' };
+      case 'LEAVE': return { icon: Calendar, accent: 'grape' };
+      case 'NOTICE': return { icon: Bell, accent: 'berry' };
+      case 'ATTENDANCE': return { icon: CheckCircle, accent: 'mint' };
+      default: return { icon: Info, accent: 'sky' };
     }
   };
 
@@ -65,82 +68,85 @@ const NotificationDropdown = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-10 sm:w-10 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-900 relative shrink-0">
-          <Bell className={`h-4 w-4 sm:h-5 sm:w-5 ${connected ? 'text-slate-600 dark:text-slate-400' : 'text-slate-300'}`} />
-          {unreadCount > 0 && (
-            <span className="absolute right-2 top-2 sm:right-2.5 sm:top-2.5 flex h-2 w-2 rounded-full bg-primary ring-2 ring-white dark:ring-slate-950">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-            </span>
-          )}
-        </Button>
+        <IconButton
+          type="button"
+          label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
+          icon={<Bell className={`h-4 w-4 sm:h-5 sm:w-5 ${connected ? 'text-ink-soft' : 'text-faint'}`} />}
+          variant="ghost"
+          size="md"
+          shape="rounded"
+          className="h-8 w-8 sm:h-10 sm:w-10"
+          badge={unreadCount > 0 ? (unreadCount > 9 ? '9+' : unreadCount) : undefined}
+        />
       </DropdownMenuTrigger>
       <DropdownMenuContent 
         align="end" 
-        className="w-[calc(100vw-32px)] sm:w-72 p-0 overflow-hidden rounded-2xl border-slate-100 dark:border-slate-800 shadow-2xl right-0"
+        className="w-[calc(100vw-32px)] sm:w-72 p-0 overflow-hidden rounded-2xl border border-line-strong bg-white shadow-lg right-0"
       >
-        <div className="p-4 bg-slate-50/50 dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div className="p-4 border-b border-line flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-tight">Notifications</h3>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
+            <h3 className="text-base font-bold text-ink">Notifications</h3>
+            <p className="text-xs text-muted-ink mt-0.5">
                 {unreadCount} unread messages
             </p>
           </div>
           {unreadCount > 0 && (
-            <button 
+            <Button
+                type="button"
+                variant="ghost"
+                size="xs"
                 onClick={(e) => { e.stopPropagation(); markAllAsRead(); }}
-                className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline"
             >
               Mark all read
-            </button>
+            </Button>
           )}
         </div>
         <div className="max-h-[400px] overflow-y-auto">
           {displayNotifications.length === 0 ? (
-            <div className="p-8 text-center">
-              <div className="inline-flex p-3 rounded-full bg-slate-50 dark:bg-slate-900 text-slate-300 mb-3">
-                <Bell size={24} />
-              </div>
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">No notifications yet</p>
-            </div>
+            <DishuEmpty
+              size={72}
+              title="No notifications yet"
+              message="You're all caught up. Updates will show up here."
+            />
           ) : (
             displayNotifications.map((n) => (
               <DropdownMenuItem 
                 key={n.id} 
-                className={`p-4 cursor-pointer border-b border-slate-50 dark:border-slate-900 last:border-0 focus:bg-slate-50 dark:focus:bg-slate-900 transition-colors ${!n.isRead ? 'bg-primary/5 dark:bg-primary/5' : ''}`}
+                className={`p-4 cursor-pointer border-b border-line last:border-0 focus:bg-surface-alt transition-colors ${!n.isRead ? 'bg-brand-soft/60' : ''}`}
                 onClick={() => handleNotificationClick(n)}
               >
                 <div className="flex gap-3 w-full">
-                  <div className={`mt-0.5 p-2 rounded-lg bg-white dark:bg-slate-800 shadow-sm shrink-0 h-fit`}>
-                    {getIcon(n.type)}
-                  </div>
+                  <IconTile icon={getIcon(n.type).icon} accent={getIcon(n.type).accent} size="sm" className="mt-0.5" />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <p className={`text-xs font-black truncate ${!n.isRead ? 'text-slate-900 dark:text-white' : 'text-slate-500'}`}>
+                      <p className={`text-sm font-bold truncate ${!n.isRead ? 'text-ink' : 'text-ink-soft'}`}>
                         {n.title}
                       </p>
-                      <span className="text-[9px] font-bold text-slate-400 shrink-0 uppercase tracking-tight">
+                      <span className="text-[11px] font-medium text-faint shrink-0">
                         {formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}
                       </span>
                     </div>
-                    <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                    <p className="text-[13px] text-muted-ink line-clamp-2 leading-relaxed">
                       {n.body}
                     </p>
                   </div>
                   {!n.isRead && (
-                    <div className="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary shrink-0"></div>
+                    <div className="mt-1.5 w-1.5 h-1.5 rounded-full bg-brand shrink-0"></div>
                   )}
                 </div>
               </DropdownMenuItem>
             ))
           )}
         </div>
-        <div className="p-3 bg-slate-50/50 dark:bg-slate-900/50 text-center border-t border-slate-100 dark:border-slate-800">
-           <button 
+        <div className="p-3 text-center border-t border-line">
+           <Button
+             type="button"
+             variant="ghost"
+             size="xs"
              onClick={() => router.push('/dashboard/notifications')}
-             className="text-[10px] font-black text-slate-400 uppercase tracking-widest hover:text-primary transition-colors"
            >
              View all history
-           </button>
+           </Button>
         </div>
       </DropdownMenuContent>
     </DropdownMenu>

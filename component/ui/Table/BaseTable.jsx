@@ -22,7 +22,7 @@ export const TableRow = ({ children, className = '', ...props }) => (
 );
 
 export const TableHead = ({ children, className = '', ...props }) => (
-  <th className={`px-8 py-6 text-[10px] font-black text-muted-foreground uppercase tracking-[2px] align-middle ${className}`} {...props}>
+  <th className={`px-5 py-3.5 text-xs font-bold text-muted-ink bg-surface-alt align-middle ${className}`} {...props}>
     {children}
   </th>
 );

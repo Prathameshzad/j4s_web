@@ -1,33 +1,41 @@
 'use client';
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 
 const TabsContext = createContext();
 
-export const Tabs = ({ children, defaultValue, onValueChange, className = '' }) => {
-  const [activeTab, setActiveTab] = useState(defaultValue);
-
-  useEffect(() => {
-    if (defaultValue) {
-      setActiveTab(defaultValue);
-    }
-  }, [defaultValue]);
+/**
+ * Tabs. Uncontrolled with `defaultValue`, or controlled with `value` + `onValueChange`.
+ * @param {Object} props
+ * @param {React.ReactNode} [props.children]
+ * @param {string} [props.defaultValue]
+ * @param {string} [props.value]
+ * @param {(value: string) => void} [props.onValueChange]
+ * @param {string} [props.className]
+ */
+export const Tabs = ({ children, defaultValue, value, onValueChange, className = '' }) => {
+  const [internal, setInternal] = useState(defaultValue);
+  // A new defaultValue from the parent resets the tab (derived during render, not in an effect).
+  const [prevDefault, setPrevDefault] = useState(defaultValue);
+  if (defaultValue !== prevDefault) {
+    setPrevDefault(defaultValue);
+    if (defaultValue) setInternal(defaultValue);
+  }
+  const activeTab = value !== undefined ? value : internal;
 
   const handleTabChange = (val) => {
-    setActiveTab(val);
+    setInternal(val);
     if (onValueChange) onValueChange(val);
   };
 
   return (
     <TabsContext.Provider value={{ activeTab, handleTabChange }}>
-      <div className={className}>
-        {children}
-      </div>
+      <div className={className}>{children}</div>
     </TabsContext.Provider>
   );
 };
 
 export const TabsList = ({ children, className = '' }) => (
-  <div className={`inline-flex gap-2 p-2 bg-muted/40 backdrop-blur-xl rounded-3xl border border-border/50 ${className}`}>
+  <div className={`inline-flex gap-1 p-1 bg-surface-alt rounded-xl ${className}`}>
     {children}
   </div>
 );
@@ -39,11 +47,13 @@ export const TabsTrigger = ({ value, children, className = '' }) => {
   return (
     <button 
       type="button"
+      role="tab"
+      aria-selected={isActive}
       onClick={() => handleTabChange(value)}
-      className={`px-8 py-3.5 rounded-2xl font-black uppercase tracking-widest text-[10px] transition-all duration-300 ${
+      className={`px-4 py-2 rounded-md font-medium text-sm transition-colors duration-200 ${
         isActive 
-          ? 'bg-primary text-white shadow-xl shadow-primary/20 scale-105' 
-          : 'text-muted-foreground hover:text-foreground hover:bg-white/10'
+          ? 'bg-white text-ink border border-line-strong' 
+          : 'text-muted-ink hover:text-ink'
       } ${className}`}
     >
       {children}
@@ -57,7 +67,7 @@ export const TabsContent = ({ value, children, className = '' }) => {
   if (activeTab !== value) return null;
 
   return (
-    <div className={`mt-8 animate-in fade-in slide-in-from-bottom-4 duration-500 ${className}`}>
+    <div className={`mt-6 ${className}`}>
       {children}
     </div>
   );

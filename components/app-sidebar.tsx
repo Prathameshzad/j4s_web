@@ -44,12 +44,15 @@ import { getMediaUrl } from "@/utils/media"
 const SidebarMenuButton = OriginalSidebarMenuButton as any;
 import { useRouter, usePathname } from "next/navigation"
 import { NAV_ITEMS } from "@/utils/navigation"
+import { useFeatures } from "@/app/context/FeatureContext"
+import { featureForPath } from "@/utils/features"
 
 // Mobile shows roles as words, not codes.
 const roleLabel = (role?: string) => ({ STUDENT: "Student", STAFF: "Teacher", PARENT: "Parent", INSTITUTE: "Institute" } as Record<string, string>)[role || ""] || role || "";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { user, logout, selectedRole, selectedProfile, switchProfile, displayName } = useAuth()
+  const { has } = useFeatures()
   const router = useRouter()
   const pathname = usePathname()
   const { open, isMobile, isHovered } = useSidebar()
@@ -166,7 +169,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarGroupLabel className="px-2 text-xs font-bold text-faint">Main Menu</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {NAV_ITEMS.filter(item => item.roles.includes(selectedRole)).map((item) => (
+              {/* Menu items for this role, minus features the admin has not switched on for the school */}
+              {NAV_ITEMS.filter(item => item.roles.includes(selectedRole) && has(featureForPath(item.href))).map((item) => (
                 <SidebarMenuItem key={item.id}>
                   <SidebarMenuButton 
                     render={<a href={item.href} />}

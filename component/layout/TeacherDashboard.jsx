@@ -8,9 +8,12 @@ import { Zap, CheckCircle2, Bell, BookOpen, Calendar, Users, Clock, AlertCircle,
 import { DishuEmpty } from '@/components/Dishu';
 import { Card, CardContent, Badge, Button } from '../ui/CustomUI';
 import { useRouter } from 'next/navigation';
+import { useFeatures } from '@/app/context/FeatureContext';
+import { featureForPath } from '@/utils/features';
 
 const TeacherDashboard = ({ stats = {} }) => {
     const router = useRouter();
+    const { has } = useFeatures();
     const isClassTeacher = stats?.isClassTeacher || false;
     const classDetails = stats?.classDetails || {};
     const dashboardStats = stats?.stats || {};
@@ -221,7 +224,8 @@ const TeacherDashboard = ({ stats = {} }) => {
                         { icon: BookOpen, label: 'Homework', path: '/dashboard/homework', bg: 'bg-brand-soft text-brand' },
                         { icon: Bell, label: 'Notices', path: '/dashboard/notice', bg: 'bg-berry-soft text-berry' },
                         { icon: Calendar, label: 'Timetable', path: '/dashboard/timetable', bg: 'bg-grape-soft text-grape' },
-                    ].map((act, i) => (
+                    // Only shortcuts whose feature the admin has switched on for this school
+                    ].filter((act) => has(featureForPath(act.path))).map((act, i) => (
                         <Card key={i} onClick={() => router.push(act.path)} className="cursor-pointer hover:border-line-strong">
                             <CardContent className="p-5 flex flex-col items-center justify-center text-center h-full">
                                 <div className={`w-11 h-11 rounded-xl ${act.bg} flex items-center justify-center mb-3`}>

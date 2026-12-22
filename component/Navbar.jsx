@@ -3,14 +3,14 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '../app/context/AuthContext';
-import { motion } from 'framer-motion';
 import { Menu, ArrowRight, User as UserIcon } from 'lucide-react';
 import { Dialog, DialogHeader, DialogTitle, DialogDescription, DialogBody, DialogFooter, IconButton, IconTile, buttonClasses } from '@/component/ui/CustomUI';
 
 const navItems = [
-    { name: 'Features', href: '#features' },
-    { name: 'Pricing', href: '#pricing' },
-    { name: 'Contact', href: '#contact' },
+    { name: 'A school day', href: '/#day' },
+    { name: 'For everyone', href: '/#roles' },
+    { name: 'Features', href: '/#features' },
+    { name: 'Contact', href: '/#contact' },
 ];
 
 const Navbar = () => {
@@ -37,10 +37,7 @@ const Navbar = () => {
                 scrolled ? 'border-line shadow-sm' : 'border-transparent'
             }`}
         >
-            <motion.nav
-                initial={{ y: -20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.4, ease: 'easeOut' }}
+            <nav
                 className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"
             >
                 {/* Brand */}
@@ -55,7 +52,7 @@ const Navbar = () => {
                             Shiksha Disha
                         </span>
                         <span className="text-xs font-medium text-muted-ink -mt-0.5 hidden sm:block">
-                            Smart education platform
+                            School management app
                         </span>
                     </div>
                 </Link>
@@ -92,13 +89,18 @@ const Navbar = () => {
                             </Link>
                         </div>
                     ) : (
-                        <Link
-                            href="/login"
-                            className={buttonClasses({ size: 'sm', className: 'group !h-11 !px-6' })}
-                        >
-                            Get started
-                            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-                        </Link>
+                        <>
+                            <Link href="/login" className={buttonClasses({ variant: 'ghost', size: 'sm', className: '!h-11 !px-4' })}>
+                                Log in
+                            </Link>
+                            <Link
+                                href="/#contact"
+                                className={buttonClasses({ size: 'sm', className: 'group !h-11 !px-5' })}
+                            >
+                                Book a demo
+                                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                            </Link>
+                        </>
                     )}
                 </div>
 
@@ -113,7 +115,7 @@ const Navbar = () => {
                         className="!border-line-strong"
                     />
                 </div>
-            </motion.nav>
+            </nav>
 
             {/* Mobile menu drawer */}
             <Dialog open={isOpen} onOpenChange={setIsOpen} variant="sheet" size="sm" className="md:hidden">
@@ -128,7 +130,7 @@ const Navbar = () => {
                     }
                 >
                     <DialogTitle className="!text-base">Shiksha Disha</DialogTitle>
-                    <DialogDescription className="!text-xs font-medium">Smart education platform</DialogDescription>
+                    <DialogDescription className="!text-xs font-medium">School management app</DialogDescription>
                 </DialogHeader>
                 <DialogBody className="pt-4">
                                 <div className="flex flex-col gap-1">
@@ -166,14 +168,23 @@ const Navbar = () => {
                                         </Link>
                                     </div>
                                 ) : (
-                                    <Link
-                                        href="/login"
-                                        onClick={() => setIsOpen(false)}
-                                        className={buttonClasses({ fullWidth: true })}
-                                    >
-                                        Get started
-                                        <ArrowRight className="h-4 w-4" />
-                                    </Link>
+                                    <div className="flex flex-col gap-2">
+                                        <Link
+                                            href="/#contact"
+                                            onClick={() => setIsOpen(false)}
+                                            className={buttonClasses({ fullWidth: true })}
+                                        >
+                                            Book a demo
+                                            <ArrowRight className="h-4 w-4" />
+                                        </Link>
+                                        <Link
+                                            href="/login"
+                                            onClick={() => setIsOpen(false)}
+                                            className={buttonClasses({ variant: 'outline', fullWidth: true, className: '!border-line-strong' })}
+                                        >
+                                            Log in
+                                        </Link>
+                                    </div>
                                 )}
                 </DialogFooter>
             </Dialog>

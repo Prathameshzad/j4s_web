@@ -1,161 +1,142 @@
 'use client';
 
-import { motion, Variants } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useCalmMotion } from './useCalmMotion';
 import {
-  Users,
   BookOpen,
-  Calendar,
-  MessageSquare,
-  Bell,
-  FileText,
-  Sparkles,
-  ArrowRight
+  CalendarDays,
+  ClipboardCheck,
+  FileHeart,
+  IdCard,
+  KeyRound,
+  LayoutDashboard,
+  LifeBuoy,
+  Megaphone,
+  MessagesSquare,
+  Repeat,
+  Trophy,
+  Users,
 } from 'lucide-react';
+import { IconTile } from '@/component/ui/CustomUI';
 
-const features = [
+type Accent = 'orange' | 'sky' | 'mint' | 'berry' | 'sun' | 'grape';
+
+/** Feature colours follow lib/theme FEATURE, the same as the apps. */
+const FEATURES: { icon: typeof BookOpen; accent: Accent; title: string; text: string; wide?: boolean }[] = [
   {
-    title: 'Real-time attendance',
-    description: 'Track student and staff attendance instantly with real-time digital logs. Parents receive instant notification of check-ins to ensure transparency and safety.',
-    icon: Calendar,
-    color: 'bg-sky-soft text-sky',
-    gridSpan: 'sm:col-span-2',
-    accentText: 'Most popular'
+    icon: ClipboardCheck,
+    accent: 'berry',
+    title: 'Attendance',
+    text: 'Day-wise or lecture-wise, your choice. Parents of absent students get a notification, and the office sees a 30-day trend.',
+    wide: true,
   },
   {
-    title: 'Notice management',
-    description: 'Broadcast important announcements and digital notices to students and parents instantly, replacing paper circulars.',
-    icon: Bell,
-    color: 'bg-brand-soft text-brand',
-    gridSpan: 'sm:col-span-1'
-  },
-  {
-    title: 'Subject chat groups',
-    description: 'Dedicated group chats for every subject to foster better learning, question solving, and active communication.',
-    icon: MessageSquare,
-    color: 'bg-mint-soft text-mint',
-    gridSpan: 'sm:col-span-1'
-  },
-  {
-    title: 'PTM & parent groups',
-    description: 'Direct and organized communication channels between parents and teachers, eliminating the noise of generic social chat applications.',
-    icon: Users,
-    color: 'bg-berry-soft text-berry',
-    gridSpan: 'sm:col-span-1'
-  },
-  {
-    title: 'Leave management',
-    description: 'Easy-to-use digital leave application and approval system for students and staff. Track leave histories seamlessly.',
-    icon: FileText,
-    color: 'bg-grape-soft text-grape',
-    gridSpan: 'sm:col-span-1'
-  },
-  {
-    title: 'Systematic assignments',
-    description: 'Subject-wise assignment distribution, homework tracking, and grade returns without the clutter. Students submit digital attachments directly within the portal.',
     icon: BookOpen,
-    color: 'bg-sun-soft text-sun',
-    gridSpan: 'sm:col-span-2',
-    accentText: 'Future-ready'
+    accent: 'sun',
+    title: 'Homework',
+    text: 'Assign to a class or chosen students, collect submissions, grade with feedback. Reminders go out before the due date.',
+  },
+  {
+    icon: Megaphone,
+    accent: 'orange',
+    title: 'Notices',
+    text: 'To teachers, parents or students, for the whole school or chosen classes, with attachments.',
+  },
+  {
+    icon: Trophy,
+    accent: 'sky',
+    title: 'Exams and report cards',
+    text: 'Subjects, passing marks, mark entry, results, class analytics and a PDF report card, published when you decide.',
+    wide: true,
+  },
+  {
+    icon: MessagesSquare,
+    accent: 'sky',
+    title: 'Chat',
+    text: 'Subject groups and a parent–teacher group for every class, live.',
+  },
+  {
+    icon: CalendarDays,
+    accent: 'mint',
+    title: 'Timetable',
+    text: 'Every lecture for every class and teacher. Upload it in bulk or build it by hand.',
+  },
+  {
+    icon: FileHeart,
+    accent: 'grape',
+    title: 'Leave',
+    text: 'Students, parents and staff apply. The right person approves.',
+  },
+  {
+    icon: IdCard,
+    accent: 'grape',
+    title: 'ID cards',
+    text: 'Students and staff upload a photo, the school approves it, and the card uses your school’s colours.',
+  },
+  {
+    icon: LayoutDashboard,
+    accent: 'orange',
+    title: 'School dashboard',
+    text: 'The office sees totals, today’s attendance and pending leave at a glance.',
+  },
+  {
+    icon: LifeBuoy,
+    accent: 'sky',
+    title: 'Support',
+    text: 'Anyone can raise a ticket and follow it until it is resolved.',
   },
 ];
 
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1
-    }
-  }
-};
-
-const cardVariants: Variants = {
-  hidden: { opacity: 0, y: 30 },
-  show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 100, damping: 15 } }
-};
+const SMALL_THINGS = [
+  { icon: KeyRound, text: 'Login with an OTP on the phone. No passwords to forget.' },
+  { icon: Users, text: 'Parents with more than one child switch between them in one tap.' },
+  { icon: Repeat, text: 'One phone number can be a teacher at one school and a parent at another.' },
+];
 
 export default function Features() {
+  const reduceMotion = useCalmMotion();
+
   return (
-    <section id="features" className="py-24 bg-surface-alt overflow-hidden relative">
+    <section id="features" className="border-t border-line bg-white py-24 lg:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="inline-flex items-center gap-2 rounded-full border border-brand-tint bg-white px-4 py-1.5 text-xs font-bold text-brand-deep"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-brand" />
-            <span>Everything you need</span>
-          </motion.div>
-
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="mt-6 text-3xl font-bold tracking-tight text-ink sm:text-5xl"
-          >
-            Smartest features for <br />
-            <span className="text-brand">modern education</span>
-          </motion.h2>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
-            className="mt-5 text-base font-medium text-ink-soft sm:text-lg"
-          >
-            Built with cutting-edge SaaS technology to make school administration seamless,
-            transparent, and highly efficient.
-          </motion.p>
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="max-w-2xl">
+            <p className="text-sm font-bold text-brand">Features</p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-5xl">Everything a school runs on, already connected.</h2>
+          </div>
+          <p className="max-w-sm text-base leading-relaxed text-ink-soft">
+            Mark attendance once and the parent hears about it. Publish results once and every family sees them.
+          </p>
         </div>
 
-        {/* Bento Grid */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-          className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {features.map((feature) => (
-            <motion.div
-              key={feature.title}
-              variants={cardVariants}
-              whileHover={{ y: -4 }}
-              className={`group relative rounded-2xl border border-line-strong bg-white p-7 transition-colors duration-200 hover:border-line-strong ${feature.gridSpan}`}
+        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {FEATURES.map((f, i) => (
+            <motion.article
+              key={f.title}
+              initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.4, delay: (i % 4) * 0.05 }}
+              className={`group rounded-2xl border border-line-strong bg-white p-6 transition-colors hover:border-ink ${
+                f.wide ? 'lg:col-span-2' : ''
+              }`}
             >
-              {feature.accentText && (
-                <span className="absolute top-6 right-6 inline-flex items-center rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-bold text-brand-text">
-                  {feature.accentText}
-                </span>
-              )}
-
-              {/* Icon chip */}
-              <div className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${feature.color}`}>
-                <feature.icon className="h-5 w-5" />
-              </div>
-
-              <h3 className="mt-5 text-lg font-bold text-ink">
-                {feature.title}
-              </h3>
-
-              <p className="mt-2 text-sm leading-relaxed text-muted-ink max-w-xl">
-                {feature.description}
-              </p>
-
-              <div className="mt-5 flex items-center gap-1.5 text-sm font-bold text-brand opacity-0 group-hover:opacity-100 translate-x-[-10px] group-hover:translate-x-0 transition-all duration-200 cursor-pointer">
-                <span>Learn how it works</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </div>
-            </motion.div>
+              <IconTile icon={f.icon} accent={f.accent} size="md" />
+              <h3 className="mt-5 text-lg font-bold text-ink">{f.title}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{f.text}</p>
+            </motion.article>
           ))}
-        </motion.div>
 
+        </div>
+
+        <ul className="mt-6 grid gap-4 rounded-2xl border border-line-strong p-6 sm:grid-cols-3">
+          {SMALL_THINGS.map(({ icon: Icon, text }) => (
+            <li key={text} className="flex items-start gap-3 text-[15px] leading-snug text-ink-soft">
+              <Icon className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+              {text}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

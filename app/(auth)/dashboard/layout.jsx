@@ -14,9 +14,10 @@ import Link from "next/link"
 import { HelpCircle, Menu } from "lucide-react"
 import { ChildSwitcher } from "@/component/dashboard/ChildSwitcher"
 import NotificationDropdown from "@/component/dashboard/NotificationDropdown"
+import { FeatureProvider, FeatureGate } from "@/app/context/FeatureContext"
 
 export default function DashboardLayout({ children }) {
-  const { user, loading, selectedRole } = useAuth();
+  const { user, loading, selectedRole, selectedProfile } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -62,6 +63,10 @@ export default function DashboardLayout({ children }) {
   };
 
   return (
+    // FeatureProvider loads the features the admin switched on for this school; it reloads when the profile
+    // changes (a profile can belong to another school). FeatureGate, around the page below, replaces a
+    // switched-off page with a "not part of your plan" message.
+    <FeatureProvider profileKey={`${user.id}:${selectedProfile?.userId ?? ''}`}>
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset className="bg-white">
@@ -102,10 +107,11 @@ export default function DashboardLayout({ children }) {
         <main className="w-full flex-1 bg-white">
           <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
             {/* No breadcrumbs: like mobile, the top bar carries the page title. */}
-            {children}
+            <FeatureGate>{children}</FeatureGate>
           </div>
         </main>
       </SidebarInset>
     </SidebarProvider>
+    </FeatureProvider>
   );
 }

@@ -6,6 +6,8 @@ import {
     ClipboardCheck, Megaphone, MessagesSquare, FileHeart, BookOpenCheck, CalendarDays, Trophy, UserRound,
 } from 'lucide-react';
 import { ACCENT, FEATURE } from '@/lib/theme';
+import { useFeatures } from '@/app/context/FeatureContext';
+import { featureForPath } from '@/utils/features';
 
 /**
  * "Quick access" tile grid – the web twin of mobile ActionGrid
@@ -46,7 +48,9 @@ const ACTIONS = {
 };
 
 const QuickAccess = ({ role = 'STUDENT' }) => {
-    const actions = ACTIONS[String(role).toUpperCase()] || ACTIONS.STUDENT;
+    const { has } = useFeatures();
+    // Only the features the admin has switched on for this school.
+    const actions = (ACTIONS[String(role).toUpperCase()] || ACTIONS.STUDENT).filter((a) => has(featureForPath(a.href)));
     return (
         <section className="mb-8">
             <h2 className="mb-3 text-lg font-bold text-ink">Quick access</h2>

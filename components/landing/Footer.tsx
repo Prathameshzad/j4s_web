@@ -17,6 +17,7 @@ const COLUMNS = [
       { label: 'Log in', href: '/login' },
       { label: 'Privacy policy', href: '/privacy-policy' },
       { label: 'Terms and conditions', href: '/term-and-condition' },
+      { label: 'Refund policy', href: '/refund-policy' },
     ],
   },
   {

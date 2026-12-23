@@ -8,7 +8,8 @@ import {
     BookOpenCheck,
     Trophy,
     FileHeart,
-    FileCheck2
+    FileCheck2,
+    Wallet
 } from 'lucide-react';
 
 // Labels and icons match the mobile app's Quick access tiles.
@@ -84,6 +85,13 @@ export const NAV_ITEMS = [
         icon: Trophy,
         href: '/dashboard/exam',
         roles: ['STAFF']
+    },
+    {
+        id: 'payments',
+        label: 'Fees',
+        icon: Wallet,
+        href: '/dashboard/payments',
+        roles: ['STUDENT', 'PARENT']
     },
     {
         id: 'support',

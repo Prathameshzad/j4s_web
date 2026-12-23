@@ -13,6 +13,7 @@ const PATH_FEATURES = [
     ['/dashboard/performance', 'exam'],
     ['/dashboard/exam', 'exam'],
     ['/dashboard/fees', 'fees'],
+    ['/dashboard/payments', 'fees'],
 ];
 
 /** The feature a dashboard URL belongs to, or null when the page is always available. */

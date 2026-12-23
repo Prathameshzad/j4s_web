@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import {
-    ClipboardCheck, Megaphone, MessagesSquare, FileHeart, BookOpenCheck, CalendarDays, Trophy, UserRound,
+    ClipboardCheck, Megaphone, MessagesSquare, FileHeart, BookOpenCheck, CalendarDays, Trophy, UserRound, Wallet,
 } from 'lucide-react';
 import { ACCENT, FEATURE } from '@/lib/theme';
 import { useFeatures } from '@/app/context/FeatureContext';
@@ -23,6 +23,7 @@ const ACTIONS = {
         { icon: FileHeart, label: 'Leave', subtitle: 'Apply for leave', feature: 'leave', href: '/dashboard/leave' },
         { icon: BookOpenCheck, label: 'Homework', subtitle: 'Assignments & due dates', feature: 'homework', href: '/dashboard/homework' },
         { icon: Trophy, label: 'Exams', subtitle: 'Results & dates', feature: 'exam', href: '/dashboard/performance' },
+        { icon: Wallet, label: 'Fees', subtitle: 'Invoices & payments', feature: 'fees', href: '/dashboard/payments' },
         { icon: UserRound, label: 'My Profile', subtitle: 'Account & details', feature: 'profile', href: '/dashboard/myprofile' },
     ],
     STAFF: [
@@ -43,6 +44,7 @@ const ACTIONS = {
         { icon: BookOpenCheck, label: 'Homework', subtitle: 'Tasks & status', feature: 'homework', href: '/dashboard/homework' },
         { icon: CalendarDays, label: 'Timetable', subtitle: 'Weekly schedule', feature: 'timetable', href: '/dashboard/timetable' },
         { icon: Trophy, label: 'Exams', subtitle: 'Results & dates', feature: 'exam', href: '/dashboard/performance' },
+        { icon: Wallet, label: 'Fees', subtitle: 'Pay school fees', feature: 'fees', href: '/dashboard/payments' },
         { icon: UserRound, label: 'My Profile', subtitle: 'Family details', feature: 'profile', href: '/dashboard/myprofile' },
     ],
 };

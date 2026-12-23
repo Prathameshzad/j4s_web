@@ -57,6 +57,7 @@ export default function DashboardLayout({ children }) {
   // Simple logic to get current page title for breadcrumb
   const getPageTitle = () => {
     if (pathname === '/dashboard') return 'Overview';
+    if (pathname.startsWith('/dashboard/payments')) return 'Fees';
     const parts = pathname.split('/');
     const lastPart = parts[parts.length - 1];
     return lastPart.charAt(0).toUpperCase() + lastPart.slice(1);
